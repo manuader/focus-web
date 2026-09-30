@@ -26,8 +26,11 @@ const SPREAD = 0.8;
 const SPREAD_FAR = 0.44;
 /** How far a neighbour turns away from the reader, in degrees. */
 const TURN = 42;
-/** Scroll has to rest this long before the case in the centre starts playing. */
-const DWELL = 850;
+/**
+ * Scroll has to rest this long before the case in the centre starts playing.
+ * Short: the film is already loaded by then (see `primeAround`).
+ */
+const DWELL = 480;
 /** Rest before the deck counts as settled and the wait begins. */
 const SETTLE = 140;
 /** A mouse drag this long, in px, is a drag and not a click. */
@@ -211,6 +214,16 @@ export function Trabajo() {
     [reduce],
   );
 
+  /** The film of case `i` and of both its neighbours, fetched ahead. */
+  const primeAround = useCallback(
+    (i: number) => {
+      prime(i);
+      prime(i + 1);
+      prime(i - 1);
+    },
+    [prime],
+  );
+
   /** Fade every film back to its logo; the video itself stops once it is gone. */
   const rest = useCallback(() => {
     const m = motion.current;
@@ -242,8 +255,8 @@ export function Trabajo() {
     const onStage = r.top < vh * 0.35 && r.bottom > vh * 0.65;
     if (!onStage || drag.current.on) return;
     // The wait is short: the film of the case being turned to is already on
-    // its way by the time the deck lands on it.
-    prime(Math.max(0, Math.min(total - 1, Math.round(position()))));
+    // its way by the time the deck lands on it, and so are its neighbours'.
+    primeAround(Math.max(0, Math.min(total - 1, Math.round(position()))));
     m.settle = window.setTimeout(() => {
       const i = Math.max(0, Math.min(total - 1, Math.round(position())));
       const video = videoRefs.current[i];
@@ -258,13 +271,13 @@ export function Trabajo() {
             // The deck may have moved on while the video was getting ready.
             if (cardRefs.current[i]?.dataset.state === 'wait') {
               setState(i, 'play');
-              prime(i + 1);
+              primeAround(i);
             } else video.pause();
           })
           .catch(() => setState(i, ''));
       }, DWELL - SETTLE);
     }, SETTLE);
-  }, [position, prime, rest, setState, total]);
+  }, [position, primeAround, rest, setState, total]);
 
   useWindowScroll(() => {
     const section = sectionRef.current;
@@ -283,6 +296,9 @@ export function Trabajo() {
     frame();
     // Far from the deck there is nothing to start or stop.
     if (r.bottom < -vh || r.top > vh * 2) return;
+    // A screen and a half away, the first films start loading, so the one in
+    // the centre is ready the moment the page lands on the deck.
+    if (r.top < vh * 1.5) primeAround(motion.current.active < 0 ? 0 : motion.current.active);
     settle();
   });
 
@@ -529,6 +545,16 @@ export function Trabajo() {
                         fill
                         sizes="(max-width: 700px) 80vw, 600px"
                         className={styles.art}
+                      />
+                      {/* The same logo out of focus, blurred once: the deck
+                          fades it in on the neighbours instead of blurring
+                          every card again on every frame. */}
+                      <Image
+                        src={w.img}
+                        alt=""
+                        fill
+                        sizes="160px"
+                        className={styles.artSoft}
                       />
                       {w.video && (
                         <video

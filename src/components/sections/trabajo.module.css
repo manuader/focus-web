@@ -239,9 +239,10 @@
   overflow: hidden;
   border-radius: var(--r);
   background: var(--focus-ink-2);
-  /* El caso en foco proyecta sombra sobre la sala; los vecinos, casi nada. */
+  /* Cada caso proyecta sombra sobre la sala. Fija: si cambiara con --n, el
+     navegador la volvería a pintar en cada frame del giro. */
   box-shadow: 0 calc(var(--w) * 0.1) calc(var(--w) * 0.22) calc(var(--w) * -0.1)
-    rgba(0, 0, 0, calc(0.9 - 0.5 * var(--n)));
+    rgba(0, 0, 0, 0.75);
   /* Safari recorta mal un hijo con filtro dentro de un radio sin esto. El
      caso en foco, además, se inclina hacia el puntero (--px y --py van de
      -0.5 a 0.5 y los escribe Trabajo.tsx); los vecinos no. */
@@ -255,10 +256,20 @@
 .card[data-state='play'] .face {
   scale: 1.045;
 }
-/* Logos, no fotos: fuera de foco se desenfocan; en foco quedan como vinieron. */
+/* Logos, no fotos: fuera de foco se desenfocan; en foco quedan como vinieron.
+   El desenfoque es una copia chica del logo, desenfocada una sola vez, que
+   aparece por encima según cuánto se aleja la tarjeta del centro. Cambiar su
+   opacidad no repinta nada; cambiar el radio de un filter blur en cada frame
+   repintaba las diez tarjetas mientras el mazo giraba. */
 .art {
   object-fit: cover;
-  filter: blur(calc(var(--n) * 2.4px + var(--far) * 1.6px));
+}
+.artSoft {
+  object-fit: cover;
+  filter: blur(4px);
+  transform: scale(1.06);
+  opacity: min(1, calc(var(--n) * 0.9 + var(--far) * 0.35));
+  will-change: opacity;
 }
 /* La película del caso: mismo encuadre que el logo, y arranca y termina en
    él, así el fundido no tiene costura. Se va más rápido de lo que llega.
@@ -290,16 +301,19 @@
   background: var(--focus-ink);
   opacity: calc(var(--n) * 0.52 + var(--far) * 0.16);
   pointer-events: none;
+  will-change: opacity;
 }
 /* Vidrio: un reflejo en diagonal, solo sobre el caso en foco. */
 .sheen {
   position: absolute;
   inset: 0;
-  background: linear-gradient(118deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 38%);
-  mix-blend-mode: soft-light;
+  /* Sin modo de mezcla: un soft-light sobre cada tarjeta obligaba a
+     componerlas aparte en cada frame. Un blanco tenue se ve igual. */
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 38%);
   opacity: calc(1 - var(--n));
   overflow: hidden;
   pointer-events: none;
+  will-change: opacity;
 }
 /* Al asentarse, un destello cruza el vidrio: el aviso de que está por correr. */
 .sheen::after {

@@ -3,11 +3,16 @@
 import { useEffect, type RefObject } from 'react';
 
 /** How long the glide from one step to the next takes, in ms. */
-const GLIDE = 460;
+const GLIDE = 520;
 /** How long it rests on a step before the wheel can move on, in ms. */
-const HOLD = 240;
+const HOLD = 140;
 
-const easeInOut = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
+/**
+ * Fast out of the gate, soft on arrival: the page answers the wheel on the
+ * very next frame (an ease-in-out barely moved for the first 100 ms, which
+ * read as lag), and the slowing down at the end is the brief stop.
+ */
+const easeOut = (x: number) => 1 - (1 - x) ** 4;
 
 /**
  * Steps the wheel through a pinned section, one stop at a time.
@@ -47,7 +52,7 @@ export function useScrollSteps(
       const step = (now: number) => {
         const k = Math.min(1, (now - t0) / GLIDE);
         // `instant`: html carries scroll-behavior: smooth.
-        window.scrollTo({ top: from + (to - from) * easeInOut(k), behavior: 'instant' });
+        window.scrollTo({ top: from + (to - from) * easeOut(k), behavior: 'instant' });
         if (k < 1) {
           s.raf = requestAnimationFrame(step);
           return;

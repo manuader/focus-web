@@ -19,6 +19,13 @@ const easeInOut = (x: number) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 /
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 /** The name lifts off this much scroll progress before its ray sets out. */
 const LEAD_IN = 0.015;
+/**
+ * How closely the scene follows the scroll, as a time constant in seconds.
+ * Just enough to round off a wheel's steps; the glide between services is
+ * already smooth, and more would leave the light trailing behind the hand.
+ * In time, not per frame, so it feels the same at 60 and at 120 Hz.
+ */
+const FOLLOW = 0.03;
 
 interface Props {
   sectionRef: RefObject<HTMLElement | null>;
@@ -52,6 +59,7 @@ export function Prisma({ sectionRef, headerRef }: Props) {
   const reduce = useReducedMotion();
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const crispRef = useRef<HTMLCanvasElement>(null);
   const legendRef = useRef<HTMLDivElement>(null);
   const tagRef = useRef<HTMLAnchorElement>(null);
   const segRefs = useRef<Array<HTMLSpanElement | null>>([]);
@@ -64,7 +72,7 @@ export function Prisma({ sectionRef, headerRef }: Props) {
     const section = sectionRef.current;
     const canvas = canvasRef.current;
     if (!section || !canvas) return;
-    const scene: PrismScene | null = createPrismScene(canvas, SPECTRUM);
+    const scene: PrismScene | null = createPrismScene(canvas, SPECTRUM, crispRef.current);
     if (!scene) return;
 
     const count = SERVICES.length;
@@ -74,6 +82,7 @@ export function Prisma({ sectionRef, headerRef }: Props) {
     let shown = 0;
     let primed = false;
     let step = -1;
+    let lastNow = 0;
     /** Where each service's name sits in the caption, in canvas px. */
     let from: Array<{ x: number; y: number }> = [];
     const flying = SERVICES.map(() => false);
@@ -100,9 +109,11 @@ export function Prisma({ sectionRef, headerRef }: Props) {
           top: top !== undefined ? top - box.top + 10 : H * 0.36,
           bottom: H - 22,
         },
-        // Sharp on a phone; on a big screen, capped at about 4.5 million
-        // pixels so the bloom passes stay cheap.
-        Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4.5e6 / (W * H))),
+        // The light is soft all over: near 1x it looks the same and costs a
+        // fraction (at retina density it took most of a 120 Hz frame).
+        Math.min(window.devicePixelRatio || 1, 1.25, Math.sqrt(2.2e6 / (W * H))),
+        // The edges, glints and dust stay at the screen's own density.
+        Math.min(window.devicePixelRatio || 1, 2),
       );
       // The captions share one grid cell; the inactive ones are nudged down
       // by their transition, so their place is read off the cell.
@@ -123,11 +134,13 @@ export function Prisma({ sectionRef, headerRef }: Props) {
       if (!visible) return;
       const target = progress();
       // Land where the reader is on the first frame; ease after that.
+      const dt = lastNow ? Math.min(0.1, (now - lastNow) / 1000) : 0;
+      lastNow = now;
       if (!primed || reduce) {
         shown = target;
         primed = true;
       } else {
-        shown += (target - shown) * 0.14;
+        shown += (target - shown) * (1 - Math.exp(-dt / FOLLOW));
         if (Math.abs(target - shown) < 1e-4) shown = target;
       }
       const clock = reduce ? 0 : (now - t0) / 1000;
@@ -258,6 +271,7 @@ export function Prisma({ sectionRef, headerRef }: Props) {
   return (
     <div className={styles.scene}>
       <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
+      <canvas ref={crispRef} className={styles.canvas} aria-hidden="true" />
 
       {SERVICES.map((s, i) => (
         <span

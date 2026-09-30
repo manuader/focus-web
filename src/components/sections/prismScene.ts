@@ -13,6 +13,13 @@
 
    Pure drawing: no DOM besides the canvases, no React. The
    component feeds it a progress value and a clock.
+
+   Two canvases, stacked. The light (the fan, the beams, the glass
+   fills, the glow and its bloom) is soft all over and gains nothing
+   from pixels, so it is drawn near 1x; what has to stay sharp (the
+   edges, the glints, the corner pinpoints, the dust) goes on a
+   second canvas at the screen's full density, and costs little.
+   Drawing everything at retina density took most of a 120 Hz frame.
    ============================================================ */
 
 export interface SceneBox {
@@ -151,9 +158,14 @@ const FAN_CLEAR = rad(10);
 /** The beam leaves slightly upward, like the one on desktop. */
 const BEAM_ANGLE = rad(-9);
 
-export function createPrismScene(canvas: HTMLCanvasElement, colors: readonly string[]) {
+export function createPrismScene(
+  canvas: HTMLCanvasElement,
+  colors: readonly string[],
+  crispCanvas?: HTMLCanvasElement | null,
+) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
+  const crisp = crispCanvas?.getContext('2d') ?? null;
   const rgb = colors.map(hexToRgb);
   const n = colors.length;
 
@@ -189,16 +201,23 @@ export function createPrismScene(canvas: HTMLCanvasElement, colors: readonly str
   let W = 0;
   let H = 0;
   let dpr = 1;
+  let dprCrisp = 1;
   let cx = 0;
   let cy = 0;
   let S = 0;
 
-  function resize(box: SceneBox, pixelRatio: number) {
+  /** `pixelRatio` for the light, `crispRatio` for the sharp layer. */
+  function resize(box: SceneBox, pixelRatio: number, crispRatio = pixelRatio) {
     W = box.W;
     H = box.H;
     dpr = pixelRatio;
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
+    if (crispCanvas) {
+      dprCrisp = crispRatio;
+      crispCanvas.width = Math.round(W * dprCrisp);
+      crispCanvas.height = Math.round(H * dprCrisp);
+    }
     const bw = Math.max(1, Math.ceil(W / 4));
     const bh = Math.max(1, Math.ceil(H / 4));
     b1.c.width = bw;
@@ -224,6 +243,12 @@ export function createPrismScene(canvas: HTMLCanvasElement, colors: readonly str
     const c = ctx!;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.clearRect(0, 0, W, H);
+    // The sharp layer (the light's own canvas when there is no second one).
+    const sharp = crisp ?? c;
+    if (crisp) {
+      crisp.setTransform(dprCrisp, 0, 0, dprCrisp, 0, 0);
+      crisp.clearRect(0, 0, W, H);
+    }
 
     const build = easeOut(seg(p, BUILD[0], BUILD[1]));
 
@@ -499,14 +524,14 @@ export function createPrismScene(canvas: HTMLCanvasElement, colors: readonly str
         const x1 = P[i].x + (P[j].x - P[i].x) * d;
         const y1 = P[i].y + (P[j].y - P[i].y) * d;
         const silhouette = faces[fa].visible !== faces[fb].visible;
-        c.strokeStyle = front
+        sharp.strokeStyle = front
           ? `rgba(246,246,244,${silhouette ? 0.9 : 0.5})`
           : 'rgba(246,246,244,.16)';
-        c.lineWidth = front ? (silhouette ? 1.4 : 1) : 1;
-        c.beginPath();
-        c.moveTo(P[i].x, P[i].y);
-        c.lineTo(x1, y1);
-        c.stroke();
+        sharp.lineWidth = front ? (silhouette ? 1.4 : 1) : 1;
+        sharp.beginPath();
+        sharp.moveTo(P[i].x, P[i].y);
+        sharp.lineTo(x1, y1);
+        sharp.stroke();
       });
     };
 
@@ -582,29 +607,29 @@ export function createPrismScene(canvas: HTMLCanvasElement, colors: readonly str
         const ay = P[i].y + (P[j].y - P[i].y) * g0;
         const bx = P[i].x + (P[j].x - P[i].x) * g1;
         const by = P[i].y + (P[j].y - P[i].y) * g1;
-        const sg = c.createLinearGradient(ax, ay, bx, by);
+        const sg = sharp.createLinearGradient(ax, ay, bx, by);
         sg.addColorStop(0, 'rgba(255,255,255,0)');
         sg.addColorStop(0.5, 'rgba(255,255,255,.95)');
         sg.addColorStop(1, 'rgba(255,255,255,0)');
-        c.strokeStyle = sg;
-        c.lineWidth = 2;
-        c.beginPath();
-        c.moveTo(ax, ay);
-        c.lineTo(bx, by);
-        c.stroke();
+        sharp.strokeStyle = sg;
+        sharp.lineWidth = 2;
+        sharp.beginPath();
+        sharp.moveTo(ax, ay);
+        sharp.lineTo(bx, by);
+        sharp.stroke();
       }
     }
     // Pinpoints on the front corners.
     for (const vi of [0, 1, 2]) {
       const a = build * (vi === 0 ? 0.95 : 0.6);
       if (a <= 0) continue;
-      const vg = c.createRadialGradient(P[vi].x, P[vi].y, 0, P[vi].x, P[vi].y, 7);
+      const vg = sharp.createRadialGradient(P[vi].x, P[vi].y, 0, P[vi].x, P[vi].y, 7);
       vg.addColorStop(0, `rgba(255,255,255,${a})`);
       vg.addColorStop(1, 'rgba(255,255,255,0)');
-      c.fillStyle = vg;
-      c.beginPath();
-      c.arc(P[vi].x, P[vi].y, 7, 0, TAU);
-      c.fill();
+      sharp.fillStyle = vg;
+      sharp.beginPath();
+      sharp.arc(P[vi].x, P[vi].y, 7, 0, TAU);
+      sharp.fill();
     }
 
     drawBeam(c, true);
@@ -652,7 +677,7 @@ export function createPrismScene(canvas: HTMLCanvasElement, colors: readonly str
     {
       const norm = (a: number) => ((a % TAU) + TAU) % TAU;
       const lo = norm(aHi - FAN_SPAN);
-      c.globalCompositeOperation = 'lighter';
+      sharp.globalCompositeOperation = 'lighter';
       for (const d of dust) {
         const x = ((((d.u + d.vx * t) % 1) + 1) % 1) * W;
         const y = ((((d.v + d.vy * t) % 1) + 1) % 1) * H;
@@ -679,12 +704,12 @@ export function createPrismScene(canvas: HTMLCanvasElement, colors: readonly str
             a = 0.8;
           }
         }
-        c.fillStyle = `rgba(${col},${a * tw})`;
-        c.beginPath();
-        c.arc(x, y, d.r, 0, TAU);
-        c.fill();
+        sharp.fillStyle = `rgba(${col},${a * tw})`;
+        sharp.beginPath();
+        sharp.arc(x, y, d.r, 0, TAU);
+        sharp.fill();
       }
-      c.globalCompositeOperation = 'source-over';
+      sharp.globalCompositeOperation = 'source-over';
     }
 
     const leads = rays.map((_, i) => {

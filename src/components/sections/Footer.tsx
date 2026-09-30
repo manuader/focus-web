@@ -31,6 +31,8 @@ export function Footer() {
               alt="FOCUS creatives"
               width={280}
               height={86}
+              loading="lazy"
+              decoding="async"
             />
           </picture>
           <span className={styles.brandSub} aria-hidden="true">

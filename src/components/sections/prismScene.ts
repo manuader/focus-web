@@ -160,6 +160,12 @@ export function createPrismScene(canvas: HTMLCanvasElement, colors: readonly str
   // Bloom: the light is drawn again into a quarter-size buffer, halved twice
   // more, and the blurry results are screened back on top. Cheap, and it
   // works everywhere, unlike ctx.filter.
+  //
+  // The two blurry levels are mixed and brought back up in steps (g2, then
+  // g1) while still small, and only the result is stretched over the screen,
+  // once, with plain bilinear smoothing. Stretching them straight to full
+  // size with imageSmoothingQuality 'high' looked the same and cost most of
+  // the frame: on a retina screen the scene ran at 8 fps instead of 60.
   const mk = () => {
     const c = document.createElement('canvas');
     return { c, x: c.getContext('2d')! };
@@ -167,6 +173,8 @@ export function createPrismScene(canvas: HTMLCanvasElement, colors: readonly str
   const b1 = mk();
   const b2 = mk();
   const b3 = mk();
+  const g2 = mk();
+  const g1 = mk();
 
   const rand = mulberry32(7);
   const dust = Array.from({ length: DUST }, () => ({
@@ -199,6 +207,10 @@ export function createPrismScene(canvas: HTMLCanvasElement, colors: readonly str
     b2.c.height = Math.max(1, Math.ceil(bh / 2));
     b3.c.width = Math.max(1, Math.ceil(bw / 4));
     b3.c.height = Math.max(1, Math.ceil(bh / 4));
+    g2.c.width = b2.c.width;
+    g2.c.height = b2.c.height;
+    g1.c.width = bw;
+    g1.c.height = bh;
 
     const free = Math.max(120, box.bottom - box.top);
     S = Math.min(W * 0.58, free * 0.62);
@@ -612,14 +624,27 @@ export function createPrismScene(canvas: HTMLCanvasElement, colors: readonly str
       b2.x.drawImage(b1.c, 0, 0, b2.c.width, b2.c.height);
       b3.x.clearRect(0, 0, b3.c.width, b3.c.height);
       b3.x.drawImage(b2.c, 0, 0, b3.c.width, b3.c.height);
+      // Both levels, mixed at the size of the larger one...
+      const w2 = g2.c.width;
+      const h2 = g2.c.height;
+      g2.x.clearRect(0, 0, w2, h2);
+      g2.x.imageSmoothingQuality = 'high';
+      g2.x.globalCompositeOperation = 'source-over';
+      g2.x.globalAlpha = 0.55;
+      g2.x.drawImage(b2.c, 0, 0, w2, h2);
+      g2.x.globalCompositeOperation = 'lighter';
+      g2.x.globalAlpha = 0.75;
+      g2.x.drawImage(b3.c, 0, 0, w2, h2);
+      // ...doubled once more while it is still cheap...
+      g1.x.clearRect(0, 0, bw, bh);
+      g1.x.imageSmoothingQuality = 'high';
+      g1.x.drawImage(g2.c, 0, 0, bw, bh);
+      // ...and screened over the scene in a single stretch.
       c.save();
       c.imageSmoothingEnabled = true;
-      c.imageSmoothingQuality = 'high';
+      c.imageSmoothingQuality = 'low';
       c.globalCompositeOperation = 'screen';
-      c.globalAlpha = 0.55;
-      c.drawImage(b2.c, 0, 0, W, H);
-      c.globalAlpha = 0.75;
-      c.drawImage(b3.c, 0, 0, W, H);
+      c.drawImage(g1.c, 0, 0, W, H);
       c.restore();
     }
 

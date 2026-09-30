@@ -14,8 +14,8 @@ const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
  * scrolled, a thin slit widens (clip-path) into a full-bleed film while the
  * center text dissolves — the threshold opening.
  *
- * The film only runs while the section is near the screen; with reduced
- * motion it stays on its first frame.
+ * The film (and its poster) only load and run once the section is near the
+ * screen; with reduced motion it stays on its first frame.
  */
 export function Umbral() {
   const { t } = useTranslate();
@@ -32,12 +32,14 @@ export function Umbral() {
     const film = filmRef.current;
     if (!section || !film) return;
     if (reduce) {
+      film.poster = UMBRAL_FILM.poster;
       film.pause();
       return;
     }
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
+          if (!film.poster) film.poster = UMBRAL_FILM.poster;
           film.preload = 'auto';
           film.play().catch(() => {});
         } else film.pause();
@@ -82,7 +84,6 @@ export function Umbral() {
             ref={filmRef}
             className={styles.doorImg}
             src={UMBRAL_FILM.src}
-            poster={UMBRAL_FILM.poster}
             muted
             loop
             playsInline

@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import Image, { getImageProps } from 'next/image';
 import { useTranslate } from '@/hooks/useTranslate';
 import { useHeroLens } from '@/hooks/useHeroLens';
 import { useChromaticFlicker } from '@/hooks/useChromaticFlicker';
@@ -10,6 +10,15 @@ import { RingsMotif } from '@/components/ui/RingsMotif';
 import { COPY } from '@/lib/content';
 import styles from './hero.module.css';
 import ui from '@/components/ui/ui.module.css';
+
+/**
+ * The field behind the hero, as the optimiser serves it. The lens shows the
+ * same picture sharp: it asks for the same sizes, so the browser downloads it
+ * once. As a plain <img> of the original it cost 1.5 MB and a 17-megapixel
+ * decode before the page could settle.
+ */
+const FIELD = { src: '/assets/img-01.jpg', alt: '', fill: true, sizes: '100vw' } as const;
+const { props: LENS_IMG } = getImageProps(FIELD);
 
 /** Hero direction A — "Umbral": blurred field + a magnifying lens on the cursor. */
 export function HeroUmbral() {
@@ -24,20 +33,15 @@ export function HeroUmbral() {
       className={`${styles.hero} foc-cursor-none`}
       aria-label="FOCUS"
     >
-      <Image
-        src="/assets/img-01.jpg"
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        className={styles.aBg}
-      />
+      <Image {...FIELD} alt="" priority className={styles.aBg} />
 
       <div ref={lensRef} className={styles.lens} aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           ref={lensImgRef}
-          src="/assets/img-01.jpg"
+          src={LENS_IMG.src}
+          srcSet={LENS_IMG.srcSet}
+          sizes={LENS_IMG.sizes}
           alt=""
           className={styles.lensImg}
         />

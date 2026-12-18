@@ -313,18 +313,25 @@ export const WORKS: WorkCard[] = [
   },
   /* Everything else, social media first. */
   {
-    id: 'chillin',
-    client: 'Chill In',
-    category: { es: 'Bar', en: 'Bar' },
+    id: 'lyh',
+    client: 'LyH Accesorios',
+    category: { es: 'Mayorista de accesorios', en: 'Wholesale accessories' },
     services: ['social-media'],
-    status: { es: 'Próximamente', en: 'Coming soon' },
-    notice: {
-      es: 'Próximamente durante octubre',
-      en: 'Coming during October',
+    caseStudy: {
+      service: {
+        es: 'Gestión de redes sociales y producción de reels',
+        en: 'Social media management and reel production',
+      },
+      links: [
+        {
+          label: { es: 'Ver Instagram', en: 'View Instagram' },
+          href: 'https://www.instagram.com/lyhaccesorios_/',
+        },
+      ],
     },
-    img: '/assets/clients/chillin-card.jpg',
-    video: '/assets/cases/chillin.mp4',
-    href: 'https://www.instagram.com/chillin1390bar',
+    img: '/assets/clients/lyh-card.jpg',
+    video: '/assets/cases/lyh.mp4',
+    href: 'https://www.instagram.com/lyhaccesorios_/',
     accent: 'magenta',
   },
   {

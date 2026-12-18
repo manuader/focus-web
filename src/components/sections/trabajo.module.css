@@ -297,6 +297,10 @@
    La información esencial permanece debajo de la tarjeta. Esta capa añade
    contexto y destinos sólo al pedirlos o cuando termina la película. */
 .caseOverlay {
+  container-type: inline-size;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #777 transparent;
   position: absolute;
   z-index: 4;
   inset: 0;
@@ -308,7 +312,7 @@
     clamp(28px, calc(var(--w) * 0.075), 46px);
   background: linear-gradient(
     180deg,
-    rgba(10, 10, 11, 0.18) 0%,
+    rgba(10, 10, 11, 0.64) 0%,
     rgba(10, 10, 11, 0.83) 30%,
     #0a0a0b 100%
   );
@@ -391,19 +395,58 @@
   line-height: 1.3;
   text-align: center;
 }
+.caseOverlay > * {
+  flex-shrink: 0;
+}
 .caseLinks {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(14px, calc(var(--w) * 0.035), 22px);
-  margin-top: clamp(12px, calc(var(--w) * 0.025), 16px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 14px;
 }
 .caseLinksPush {
   margin-top: auto;
 }
-.caseLinksSingle {
-  width: min(100%, 300px);
-  margin-inline: auto;
-  grid-template-columns: minmax(0, 1fr);
+.caseLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid rgba(246, 246, 244, 0.68);
+  border-radius: 999px;
+  background: var(--focus-ink, #0a0a0b);
+  color: var(--focus-paper);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+.caseLink svg {
+  flex: none;
+}
+.caseLink:first-child {
+  color: #0a0a0b;
+  background: var(--focus-paper);
+  border-color: var(--focus-paper);
+}
+.caseLink:is(:hover, :focus-visible) {
+  color: #0a0a0b;
+  background: var(--focus-green);
+  border-color: var(--focus-green);
+}
+.caseLink:focus-visible {
+  outline: 2px solid var(--focus-paper);
+  outline-offset: 3px;
+}
+.caseLink:active {
+  transform: translateY(1px);
 }
 /* Sombra de los vecinos: tinta sobre la tarjeta, no un filtro, para que
    valga igual sobre el logo y sobre la película. */
@@ -733,16 +776,21 @@
   .casePeriod {
     font-size: 14px;
   }
-  .caseLinks {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-  .caseLinksSingle {
-    width: 100%;
-  }
+
 }
 
+@container (max-width: 350px) {
+  .caseIntro + .caseSection, .caseSection + .caseSection { margin-top: 12px; }
+  .caseSection { gap: 4px; }
+  .overlayClient { font-size: 26px; }
+  .overlayService, .caseLabel, .casePeriod { font-size: 14px; }
+  .caseCopy { font-size: 14px; line-height: 1.2; }
+  .casePeriod { padding-top: 8px; }
+  .caseLinks { padding-top: 10px; }
+  .caseLink { font-size: 14px; gap: 6px; padding-inline: 11px; }
+}
 @media (prefers-reduced-motion: reduce) {
+  .caseLink { transition: none; }
   .film,
   .wait,
   .sheen::after {

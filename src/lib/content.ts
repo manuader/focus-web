@@ -322,6 +322,14 @@ export const WORKS: WorkCard[] = [
         es: 'Gestión de redes sociales y producción de reels',
         en: 'Social media management and reel production',
       },
+      challenge: {
+        es: 'Mostrar el surtido de LyH y cómo comprar por mayor sin viajar a Once.',
+        en: 'Show retailers the LyH range and how to order wholesale without traveling to Once.',
+      },
+      solution: {
+        es: 'Creamos reels con ideas para armar una vidriera y mostramos cómo se prepara cada pedido, desde la selección hasta el embalaje.',
+        en: 'We made reels with display ideas and showed how the team picks and packs each order.',
+      },
       links: [
         {
           label: { es: 'Ver Instagram', en: 'View Instagram' },

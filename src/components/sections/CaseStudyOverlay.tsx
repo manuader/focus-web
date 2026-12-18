@@ -2,9 +2,7 @@
 
 import { useTranslate } from '@/hooks/useTranslate';
 import { CASE_SERVICE_TITLE, COPY, SERVICE_BY_ID, type WorkCard } from '@/lib/content';
-import { FocusButtonContent } from '@/components/ui/FocusButtonContent';
 import styles from './trabajo.module.css';
-import ui from '@/components/ui/ui.module.css';
 
 /**
  * The single detail layout for every case card. A complete case study fills
@@ -62,21 +60,20 @@ export function CaseStudyOverlay({ work }: { work: WorkCard }) {
       {study?.period && <span className={styles.casePeriod}>{t(study.period)}</span>}
 
       <span
-        className={`${styles.caseLinks} ${
-          links.length === 1 ? styles.caseLinksSingle : ''
-        } ${!study?.period ? styles.caseLinksPush : ''}`}
+        className={`${styles.caseLinks} ${!study?.period ? styles.caseLinksPush : ''}`}
       >
-        {links.map((link, linkIndex) => (
+        {links.map((link) => (
           <a
             key={link.href}
             href={link.href}
             target="_blank"
             rel="noopener noreferrer"
-            className={`${ui.focusBtn} ${
-              linkIndex === 0 ? ui.focusBtnPrimary : ui.focusBtnSecondary
-            }`}
+            className={styles.caseLink}
           >
-            <FocusButtonContent>{t(link.label)}</FocusButtonContent>
+            <span>{t(link.label)}</span>
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 13 13 3M4 3h9v9" stroke="currentColor" strokeWidth="1.7" />
+            </svg>
           </a>
         ))}
       </span>

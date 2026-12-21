@@ -1,7 +1,9 @@
 'use client';
 
 import { useTranslate } from '@/hooks/useTranslate';
-import { CASE_SERVICE_TITLE, COPY, SERVICE_BY_ID, type WorkCard } from '@/lib/content';
+import { ACCENT_TEXT, CASE_SERVICE_TITLE, COPY, SERVICE_BY_ID, type WorkCard } from '@/lib/content';
+import { FocusButtonContent } from '@/components/ui/FocusButtonContent';
+import ui from '@/components/ui/ui.module.css';
 import styles from './trabajo.module.css';
 
 /**
@@ -30,7 +32,7 @@ export function CaseStudyOverlay({ work }: { work: WorkCard }) {
     <span className={styles.caseOverlay}>
       <span className={styles.caseIntro}>
         <span className={styles.overlayClient}>{work.client}</span>
-        <span className={styles.overlayService}>{service}</span>
+        <span className={styles.overlayService} style={{ color: ACCENT_TEXT[work.accent] }}>{service}</span>
       </span>
 
       {work.notice && <span className={styles.caseNotice}>{t(work.notice)}</span>}
@@ -62,18 +64,15 @@ export function CaseStudyOverlay({ work }: { work: WorkCard }) {
       <span
         className={`${styles.caseLinks} ${!study?.period ? styles.caseLinksPush : ''}`}
       >
-        {links.map((link) => (
+        {links.map((link, index) => (
           <a
             key={link.href}
             href={link.href}
             target="_blank"
             rel="noopener noreferrer"
-            className={styles.caseLink}
+            className={`${ui.focusBtn} ${index === 0 ? ui.focusBtnInverted : ''}`}
           >
-            <span>{t(link.label)}</span>
-            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M3 13 13 3M4 3h9v9" stroke="currentColor" strokeWidth="1.7" />
-            </svg>
+            <FocusButtonContent mark="external">{t(link.label)}</FocusButtonContent>
           </a>
         ))}
       </span>

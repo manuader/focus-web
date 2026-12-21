@@ -3,153 +3,153 @@
 import { useEffect, useRef } from 'react';
 import { usePointer } from '@/context/PointerContext';
 import { watchVisibility } from '@/lib/visibility';
+import { useReducedMotion } from '@/hooks/useMediaQuery';
+import { useWindowScroll } from '@/hooks/useWindowScroll';
 import { useTranslate } from '@/hooks/useTranslate';
 import { Eyebrow } from '@/components/ui/Eyebrow';
-import { COPY } from '@/lib/content';
+import { COPY, UMBRAL_FILM } from '@/lib/content';
 import styles from './foco.module.css';
 
-/**
- * Attention as a flashlight: the paragraph reads dim until the cursor — a lens
- * with a viewfinder ring — passes over it, revealing the sharp, green-accented
- * version through a clip-path circle. On touch the virtual pointer sweeps the
- * lens across the paragraph on its own, and a finger grabs it. Under reduced
- * motion the paragraph is simply fully lit.
- */
+const copy = COPY.foco;
+function ramp(p: number, start: number, end: number) {
+  const x = Math.max(0, Math.min(1, (p - start) / (end - start)));
+  return x * x * (3 - 2 * x);
+}
+
 export function Foco() {
   const { t } = useTranslate();
   const { enabled, virtual, subscribe, suppressCursor } = usePointer();
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const textRef = useRef<HTMLDivElement>(null);
-  const spotRef = useRef<HTMLDivElement>(null);
-  const ringRef = useRef<HTMLDivElement>(null);
-  const releaseRef = useRef<(() => void) | null>(null);
+  const reduce = useReducedMotion();
+  const section = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const film = useRef<HTMLVideoElement>(null);
+  const progress = useRef(0);
+  const running = useRef(false);
 
-  /** Paint the lens at a point given in the wrap's own coordinates. */
-  const paint = (x: number, y: number, radius: number) => {
-    if (spotRef.current) {
-      spotRef.current.style.clipPath = `circle(${radius}px at ${x.toFixed(0)}px ${y.toFixed(0)}px)`;
+  // Progress follows the document in both directions. Never lock wheel or touch.
+  useWindowScroll(() => {
+    const root = section.current;
+    const el = stage.current;
+    const movie = film.current;
+    if (!root || !el || !movie) return;
+    const rect = root.getBoundingClientRect();
+    const travel = rect.height - el.offsetHeight;
+    const p = travel > 0 ? Math.max(0, Math.min(1, -rect.top / travel)) : 0;
+    progress.current = p;
+    const play = !reduce && p > .04 && p < .86;
+    if (running.current !== play) {
+      running.current = play;
+      if (play) movie.play().catch(() => { /* The poster preserves the reveal. */ });
+      else movie.pause();
     }
-    if (ringRef.current) {
-      ringRef.current.style.transform = `translate3d(${x.toFixed(0)}px, ${y.toFixed(0)}px, 0)`;
-    }
-  };
+    if (rect.bottom < 0 || rect.top > innerHeight) return;
+    const fade = ramp(p, .125, .238);
+    const open = ramp(p, .165, .455);
+    const close = ramp(p, .59, .79);
+    const finish = ramp(p, .65, .82);
+    const style = el.style;
+    style.setProperty('--first', String(1 - fade));
+    style.setProperty('--gate', String(ramp(p, .145, .19) * (1 - close)));
+    style.setProperty('--sides', (1 - open) * 49.65 + '%');
+    style.setProperty('--ends', (1 - open) * 18 + '%');
+    style.setProperty('--caption', String(ramp(p, .255, .36) * (1 - ramp(p, .55, .645))));
+    style.setProperty('--zoom', String(1.18 - .18 * open + .17 * close));
+    style.setProperty('--finish', String(finish));
+    style.setProperty('--body', String(ramp(p, .735, .89)));
+  });
 
-  // Touch: no hover to open the lens, so it rides the drifting pointer for as
-  // long as the paragraph is on screen, and fades out with it.
   useEffect(() => {
-    if (!enabled || !virtual) return;
-    const wrap = wrapRef.current;
-    const text = textRef.current;
-    if (!wrap || !text) return;
-    const ring = ringRef.current;
-    if (ring) ring.style.transition = 'none';
-    const clamp = (v: number, lo: number, hi: number) =>
-      Math.min(Math.max(v, lo), Math.max(lo, hi));
-    // Two rects a frame is the most expensive subscriber; away from the
-    // paragraph it should cost nothing at all.
-    const seen = watchVisibility(wrap);
-    const unsub = subscribe(({ sx, sy }) => {
-      if (!seen.visible) return;
-      const r = wrap.getBoundingClientRect();
-      const tr = text.getBoundingClientRect();
-      const vh = window.innerHeight;
-      // 0 while the paragraph is off screen, 1 once it is comfortably inside.
-      const vis = Math.max(
-        0,
-        Math.min(1, Math.min(tr.bottom - vh * 0.12, vh * 0.9 - tr.top) / 150),
-      );
-      if (ring) ring.style.opacity = (vis * 0.85).toFixed(3);
-      // The drift is viewport-wide; the paragraph is not. Without this the
-      // lens spends most of its time on the empty space beside the text.
-      const x = clamp(sx, tr.left + 44, tr.right - 44) - r.left;
-      const y = clamp(sy, tr.top + 34, tr.bottom - 34) - r.top;
-      paint(x, y, vis * 130);
+    const el = stage.current;
+    const movie = film.current;
+    if (!enabled || reduce || !el || !movie) {
+      movie?.pause();
+      running.current = false;
+      return;
+    }
+    const seen = watchVisibility(el, '0px');
+    let release: (() => void) | undefined;
+    let dx = 0, dy = 0;
+    let previous = '';
+    const stop = subscribe(({ x, y, sx, sy }) => {
+      if (!seen.visible) {
+        release?.();
+        release = undefined;
+        return;
+      }
+      const r = el.getBoundingClientRect();
+      const inside = x >= r.left && x < r.right && y >= Math.max(r.top, 72) && y < r.bottom;
+      const p = progress.current;
+      const lens = p > .76 && (inside || virtual);
+      if (inside && !virtual && !release) release = suppressCursor();
+      if (!inside && release) {
+        release();
+        release = undefined;
+      }
+      if (r.bottom <= 0 || r.top >= innerHeight) return;
+      const px = (inside || virtual) ? sx - r.left - r.width / 2 : -r.width * .08;
+      const py = (inside || virtual) ? sy - r.top - r.height / 2 : 0;
+      dx += (px - dx) * .09;
+      dy += (py - dy) * .09;
+      const lx = virtual ? Math.min(r.width * .83, Math.max(r.width * .17, sx - r.left)) : x - r.left;
+      const ly = virtual ? Math.min(r.height * .8, Math.max(r.height * .27, sy - r.top)) : y - r.top;
+      const split = (1 - ramp(p, .64, .92)) * r.width * .11;
+      const values = [dx * .88, dy * .75, px * .086 + split, py * .062 - split * .34, lx, ly];
+      const next = values.map(v => v.toFixed(1) + 'px');
+      const key = next.join() + lens;
+      if (previous === key) return;
+      previous = key;
+      ['--x', '--y', '--rgb-x', '--rgb-y', '--lx', '--ly'].forEach((name, i) => el.style.setProperty(name, next[i]));
+      el.classList.toggle(styles.lit, lens);
     });
     return () => {
       seen.stop();
-      unsub();
+      stop();
+      release?.();
+      el.classList.remove(styles.lit);
+      movie.pause();
+      running.current = false;
     };
-  }, [enabled, virtual, subscribe]);
+  }, [enabled, virtual, subscribe, suppressCursor, reduce]);
 
-  const onMove = (e: React.MouseEvent) => {
-    if (!enabled || virtual) return;
-    const wrap = wrapRef.current;
-    if (!wrap) return;
-    const r = wrap.getBoundingClientRect();
-    if (ringRef.current) ringRef.current.style.opacity = '1';
-    paint(e.clientX - r.left, e.clientY - r.top, 150);
-  };
-
-  const onEnter = () => {
-    if (!enabled || virtual) return;
-    if (!releaseRef.current) releaseRef.current = suppressCursor();
-  };
-
-  const onLeave = () => {
-    if (virtual) return;
-    if (spotRef.current) spotRef.current.style.clipPath = 'circle(0px at 50% 50%)';
-    if (ringRef.current) ringRef.current.style.opacity = '0';
-    if (releaseRef.current) {
-      releaseRef.current();
-      releaseRef.current = null;
-    }
-  };
-
-  const dim = (
-    <>
-      {t(COPY.foco.pre)}
-      <em className={styles.em}>{t(COPY.foco.em)}</em>
-      {t(COPY.foco.post)}
-    </>
-  );
-  const bright = (
-    <>
-      {t(COPY.foco.pre)}
-      <em className={`${styles.em} ${styles.emBright}`}>{t(COPY.foco.em)}</em>
-      {t(COPY.foco.post)}
-    </>
+  const statement = (
+    <p className={styles.statement}>
+      {t(copy.lead)}<em>{t(copy.emphasis)}</em>{t(copy.tail)}
+    </p>
   );
 
   return (
-    <section
-      className={`${styles.foco} foc-cursor-none`}
-      aria-label={t(COPY.a11y.foco)}
-      onMouseMove={onMove}
-      onMouseEnter={onEnter}
-      onMouseLeave={onLeave}
-    >
-      <Eyebrow
-        section
-        line="var(--focus-magenta)"
-        color="var(--focus-gray-300)"
-        className={styles.eyebrow}
-      >
-        {t(COPY.foco.eyebrow)}
-      </Eyebrow>
-
-      <div ref={wrapRef} className={styles.wrap}>
-        <div ref={textRef} className={`${styles.text} ${styles.textDim}`}>
-          {dim}
+    <section id="foco" ref={section} className={styles.section} aria-label={t(copy.eyebrow)}>
+      <div ref={stage} className={styles.stage + ' foc-cursor-none'}>
+        <div className={styles.opening}>
+          <div className={styles.orbit} aria-hidden="true" />
+          <div className={styles.follow} aria-hidden="true" />
+          <h2 className={styles.title}>{t(copy.first)}</h2>
+          <Eyebrow section line="var(--focus-magenta)" color="var(--focus-paper)" className={styles.eyebrow}>
+            {t(copy.eyebrow)}
+          </Eyebrow>
+          <div aria-hidden="true" className={styles.cue}>
+            {t(virtual ? copy.touch : copy.mouse)}
+          </div>
         </div>
-
-        <div
-          ref={spotRef}
-          className={styles.spot}
-          style={enabled ? undefined : { clipPath: 'none' }}
-          aria-hidden="true"
-        >
-          <div className={`${styles.text} ${styles.textBright}`}>{bright}</div>
+        <div className={styles.gate} aria-hidden="true">
+          <video className={styles.film} ref={film} src={UMBRAL_FILM.src} poster={UMBRAL_FILM.poster}
+            muted playsInline loop preload="none" disablePictureInPicture tabIndex={-1} />
         </div>
-
-        <div ref={ringRef} className={styles.ring} aria-hidden="true">
-          <span className={styles.tickV} style={{ top: -7 }} />
-          <span className={styles.tickV} style={{ bottom: -7 }} />
-          <span className={styles.tickH} style={{ left: -7 }} />
-          <span className={styles.tickH} style={{ right: -7 }} />
+        <div className={styles.middle}>
+          <h2 className={styles.title}><em>{t(copy.second)}</em></h2>
         </div>
-
-        <div className={styles.hint}>
-          {t(virtual ? COPY.foco.hintTouch : COPY.foco.hint)}
+        <div className={styles.ending}>
+          <div className={styles.message}>
+            <div className={styles.word} aria-hidden="true"><i /><i /><i /></div>
+            {statement}
+          </div>
+          <div className={styles.spot} aria-hidden="true">
+            <div className={styles.message}>
+              <div className={styles.word}><i /></div>
+              {statement}
+            </div>
+          </div>
+          <div aria-hidden="true" className={styles.ring} />
         </div>
       </div>
     </section>

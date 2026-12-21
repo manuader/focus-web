@@ -5,14 +5,16 @@ import {
   useCallback,
   useEffect,
   useRef,
+  useState,
   type CSSProperties,
   type MouseEvent,
   type PointerEvent,
 } from 'react';
 import { useTranslate } from '@/hooks/useTranslate';
 import { useWindowScroll } from '@/hooks/useWindowScroll';
-import { useMediaQuery, useReducedMotion } from '@/hooks/useMediaQuery';
-import { Eyebrow } from '@/components/ui/Eyebrow';
+import { useReducedMotion } from '@/hooks/useMediaQuery';
+import { FocusButtonContent } from '@/components/ui/FocusButtonContent';
+import ui from '@/components/ui/ui.module.css';
 import {
   WORKS,
   SERVICE_BY_ID,
@@ -39,15 +41,14 @@ const SETTLE = 70;
 /** A mouse drag this long, in px, is a drag and not a click. */
 const DRAG = 6;
 
-type CardState = '' | 'wait' | 'play' | 'details';
+type CardState = '' | 'wait' | 'play';
 
 /**
  * The case gallery, as a deck seen through a lens, that turns sideways. The
  * deck is a horizontal scroller: a trackpad or a finger swipes it, a mouse
  * drags it or uses the arrows, and the page's own vertical scroll never
  * turns it. The case in the centre faces the reader, sharp and lit, and
- * its neighbours turn away behind it, darker and out of focus. Under it, its
- * name and rubro fade in as it lands.
+ * its neighbours turn away behind it, darker and out of focus. A separate caption identifies the active case.
  *
  * Let the deck rest for under a second and the logo in the centre fades into
  * a short film of the work itself: a launch film of the site playing on a
@@ -64,25 +65,26 @@ type CardState = '' | 'wait' | 'play' | 'details';
  * The page keeps its native vertical scroll at all times; watching the film
  * is optional and never holds the reader inside the section. All of it is
  * written through refs, inline transforms and data attributes;
- * React never re-renders on scroll.
+ * React updates only when the selected case changes.
  */
 export function Trabajo() {
   const { t } = useTranslate();
   const reduce = useReducedMotion();
-  const touch = useMediaQuery('(hover: none), (pointer: coarse)');
+  const [active, setActive] = useState(0);
+  const [detail, setDetail] = useState<number | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const work = WORKS[active];
+  const study = detail === null ? null : WORKS[detail];
+  const service = work && (work.caseStudy
+    ? t(work.caseStudy.service)
+    : work.services.map(id => t(CASE_SERVICE_TITLE[id] ?? SERVICE_BY_ID[id].title)).join(' + '));
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const deckRef = useRef<HTMLDivElement>(null);
-  const countRef = useRef<HTMLSpanElement>(null);
-  const prevRef = useRef<HTMLButtonElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
   /** The slots in the row (they snap), and the cards that turn inside them. */
   const cardRefs = useRef<Array<HTMLElement | null>>([]);
   const turnRefs = useRef<Array<HTMLSpanElement | null>>([]);
-  const captionRefs = useRef<Array<HTMLDivElement | null>>([]);
   const videoRefs = useRef<Array<HTMLVideoElement | null>>([]);
-  /** Case studies that reached their last frame keep their information open. */
-  const endedRefs = useRef(new Set<number>());
   const n = WORKS.length;
   /** The cases plus the empty frame at the end. */
   const total = n + 1;
@@ -103,7 +105,6 @@ export function Trabajo() {
     primed: false,
     settle: 0,
     dwell: 0,
-    pause: 0,
   });
   const drag = useRef({ x: 0, left: 0, id: -1, on: false, moved: false, t: 0, v: 0 });
 
@@ -117,9 +118,6 @@ export function Trabajo() {
   const setState = useCallback((i: number, state: CardState) => {
     const card = cardRefs.current[i];
     if (card) card.dataset.state = state;
-    if (stageRef.current) {
-      stageRef.current.dataset.playing = state === 'play' || state === 'details' ? '1' : '0';
-    }
   }, []);
 
   /**
@@ -155,13 +153,6 @@ export function Trabajo() {
         el.style.visibility = a > 3.4 || q >= 1 ? 'hidden' : 'visible';
         el.style.setProperty('--n', near.toFixed(3));
         el.style.setProperty('--far', Math.min(far, 2).toFixed(3));
-        const cap = captionRefs.current[i];
-        if (cap) {
-          const f = clamp01(1 - a * 2.4) * clamp01(enter * 3 - 2);
-          cap.style.opacity = f.toFixed(3);
-          cap.style.transform = `translate3d(0, ${((1 - f) * 10).toFixed(1)}px, 0)`;
-          cap.style.visibility = f === 0 ? 'hidden' : 'visible';
-        }
       });
 
       stageRef.current?.style.setProperty('--enter', enter.toFixed(3));
@@ -169,17 +160,10 @@ export function Trabajo() {
       const best = Math.max(0, Math.min(total - 1, Math.round(pos)));
       if (best !== m.active) {
         m.active = best;
-        if (countRef.current) {
-          countRef.current.textContent = `${pad2(Math.min(best + 1, n))} / ${pad2(n)}`;
-          countRef.current.dataset.off = best >= n ? '1' : '0';
-        }
-        // Straight on the DOM: React drops the clicks of a button whose
-        // disabled prop is set, even after the DOM has enabled it.
-        if (prevRef.current) prevRef.current.disabled = best <= 0;
-        if (nextRef.current) nextRef.current.disabled = best >= total - 1;
+        setActive(best);
       }
     },
-    [n, total],
+    [total],
   );
 
   /**
@@ -221,37 +205,36 @@ export function Trabajo() {
     [reduce],
   );
 
-  /** Fade every film back to its logo; the video itself stops once it is gone. */
+  /** Pause offstage clips and restore the artwork. */
   const rest = useCallback(() => {
     const m = motion.current;
     clearTimeout(m.settle);
     clearTimeout(m.dwell);
-    endedRefs.current.clear();
     cardRefs.current.forEach((card, i) => {
       if (!card || !card.dataset.state) return;
       const wasPlaying = card.dataset.state === 'play';
       setState(i, '');
       if (wasPlaying) {
-        clearTimeout(m.pause);
-        m.pause = window.setTimeout(() => videoRefs.current[i]?.pause(), 700);
+        videoRefs.current[i]?.pause();
       }
     });
   }, [setState]);
 
-  /**
-   * Any movement, of the deck or of the page, sends the film away. Once
-   * both rest with the deck in view, the wait for the centre case's film
-   * begins.
-   */
+  /** Keep the current film playing through small vertical scroll adjustments. */
   const settle = useCallback(() => {
     const section = sectionRef.current;
     const m = motion.current;
     if (!section) return;
-    rest();
     const r = section.getBoundingClientRect();
     const vh = window.innerHeight;
     const onStage = r.top < vh * 0.35 && r.bottom > vh * 0.65;
-    if (!onStage || drag.current.on) return;
+    if (!onStage || drag.current.on || dialog.current?.open || document.hidden || reduce) {
+      rest();
+      return;
+    }
+    const pos = position();
+    if (Math.abs(pos - m.active) < 0.02 && cardRefs.current[m.active]?.dataset.state) return;
+    rest();
     // The wait is short: the film of the case being turned to is already on
     // its way by the time the deck lands on it.
     prime(Math.max(0, Math.min(total - 1, Math.round(position()))));
@@ -261,9 +244,7 @@ export function Trabajo() {
       if (!video || !video.getAttribute('src')) return;
       setState(i, 'wait');
       m.dwell = window.setTimeout(() => {
-        clearTimeout(m.pause);
         video.currentTime = 0;
-        endedRefs.current.delete(i);
         video
           .play()
           .then(() => {
@@ -276,7 +257,7 @@ export function Trabajo() {
           .catch(() => setState(i, ''));
       }, DWELL - SETTLE);
     }, SETTLE);
-  }, [position, prime, rest, setState, total]);
+  }, [position, prime, reduce, rest, setState, total]);
 
   useWindowScroll(() => {
     const section = sectionRef.current;
@@ -293,8 +274,6 @@ export function Trabajo() {
       m.enter = m.enterTarget;
     }
     frame();
-    // Far from the deck there is nothing to start or stop.
-    if (r.bottom < -vh || r.top > vh * 2) return;
     settle();
   });
 
@@ -307,7 +286,7 @@ export function Trabajo() {
       const first = cardRefs.current[0];
       const second = cardRefs.current[1];
       m.w = first?.offsetWidth ?? 0;
-      m.step = Math.max(1, (second?.offsetLeft ?? 0) - (first?.offsetLeft ?? 0));
+      m.step = Math.max(1, (second?.getBoundingClientRect().left ?? 0) - (first?.getBoundingClientRect().left ?? 0));
       m.last = position();
       m.primed = false;
       window.dispatchEvent(new Event('scroll'));
@@ -334,7 +313,6 @@ export function Trabajo() {
       cancelAnimationFrame(m.raf);
       clearTimeout(m.settle);
       clearTimeout(m.dwell);
-      clearTimeout(m.pause);
       m.raf = 0;
     };
   }, [frame, position, rest, settle]);
@@ -351,62 +329,19 @@ export function Trabajo() {
     [reduce, total],
   );
 
-  /**
-   * A card off to the side moves to the centre. A centred card opens its
-   * details on click too, covering the case where it slid under a still mouse
-   * and the browser therefore never emitted a new pointer-enter event.
-   */
-  const bringForward = (i: number) => (e: MouseEvent<HTMLElement>) => {
-    if ((e.target as HTMLElement).closest('a')) return;
-    if (i === motion.current.active) {
-      e.preventDefault();
-      clearTimeout(motion.current.settle);
-      clearTimeout(motion.current.dwell);
-      setState(i, 'details');
-      return;
-    }
-    e.preventDefault();
-    scrollToCase(i);
+  const openCase = (i: number) => {
+    rest();
+    setDetail(i);
+    dialog.current?.showModal();
   };
 
-  /**
-   * Touch has no hover. One tap pauses the film and opens the case; the next
-   * tap on the card resumes from that frame (or restarts an ended film).
-   * Links inside the overlay are excluded so they remain one-tap actions.
-   */
-  const toggleTouchCase = (i: number) => (e: MouseEvent<HTMLElement>) => {
-    if ((e.target as HTMLElement).closest('a')) return;
+  const bringForward = (i: number) => (e: MouseEvent<HTMLElement>) => {
     if (i !== motion.current.active) {
       e.preventDefault();
       scrollToCase(i);
-      return;
+    } else if (i < n) {
+      openCase(i);
     }
-    if (!touch) return;
-
-    e.preventDefault();
-    const card = cardRefs.current[i];
-    const video = videoRefs.current[i];
-    if (!card) return;
-
-    clearTimeout(motion.current.settle);
-    clearTimeout(motion.current.dwell);
-
-    if (card.dataset.state !== 'details') {
-      video?.pause();
-      setState(i, 'details');
-      return;
-    }
-
-    endedRefs.current.delete(i);
-    if (!video) {
-      setState(i, '');
-      return;
-    }
-    if (video.ended || video.currentTime >= video.duration - 0.1) video.currentTime = 0;
-    video
-      .play()
-      .then(() => setState(i, 'play'))
-      .catch(() => setState(i, ''));
   };
 
   /** With a mouse, the case in the centre tips toward the pointer. */
@@ -492,34 +427,18 @@ export function Trabajo() {
       <div
         ref={stageRef}
         className={styles.stage}
-        data-playing="0"
         style={{ '--dwell': `${DWELL - SETTLE}ms` } as CSSProperties}
         onPointerMove={tilt}
         onPointerLeave={untilt}
       >
-        <span className={`${styles.mark} ${styles.markTl}`} aria-hidden="true" />
-        <span className={`${styles.mark} ${styles.markTr}`} aria-hidden="true" />
-        <span className={`${styles.mark} ${styles.markBl}`} aria-hidden="true" />
-        <span className={`${styles.mark} ${styles.markBr}`} aria-hidden="true" />
-
         <div className={styles.header}>
-          <div>
-            <Eyebrow
-              section
-              line="var(--focus-gray-400)"
-              color="var(--focus-gray-300)"
-              className={styles.eyebrow}
-            >
-              {t(COPY.trabajo.eyebrow)}
-            </Eyebrow>
-            <h2 className={styles.title}>{t(COPY.trabajo.title)}</h2>
-          </div>
+          <h2 className={styles.title}>{t(COPY.trabajo.title)}</h2>
           <div className={styles.controls}>
-            <span ref={countRef} className={styles.count} data-off="0">
-              01 / {pad2(n)}
+            <span className={styles.count}>
+              {active < n ? pad2(active + 1) + ' / ' + pad2(n) : '✳'}
             </span>
             <button
-              ref={prevRef}
+              disabled={active === 0}
               type="button"
               className={styles.arrow}
               aria-label={t(COPY.a11y.prevCase)}
@@ -530,7 +449,7 @@ export function Trabajo() {
               </svg>
             </button>
             <button
-              ref={nextRef}
+              disabled={active === n}
               type="button"
               className={styles.arrow}
               aria-label={t(COPY.a11y.nextCase)}
@@ -543,56 +462,31 @@ export function Trabajo() {
           </div>
         </div>
 
-        <div className={styles.body}>
-          {/* One identity block at a time, before the film: the reader knows
-              whose case this is and what FOCUS did before watching it. */}
-          <div className={styles.captions}>
-            {WORKS.map((w, i) => {
-              const service = w.caseStudy
-                ? t(w.caseStudy.service)
-                : w.services
-                    .map((id) => t(CASE_SERVICE_TITLE[id] ?? SERVICE_BY_ID[id].title))
-                    .join(' + ');
-
-              return (
-                <div
-                  key={w.id}
-                  ref={(el) => {
-                    captionRefs.current[i] = el;
-                  }}
-                  className={`${styles.caption} ${styles.caseCaption}`}
-                  aria-hidden="true"
-                >
-                  <div className={styles.caseIdentity}>
-                    <p className={styles.caseCategory}>
-                      {t(w.category)}
-                      {w.status ? ` · ${t(w.status)}` : ''}
-                    </p>
-                    <h3 className={styles.name}>{w.client}</h3>
-                  </div>
-                  <p
-                    className={styles.primaryService}
-                    style={{ color: ACCENT_TEXT[w.accent] }}
-                  >
-                    {service}
-                  </p>
-                </div>
-              );
-            })}
-            <div
-              ref={(el) => {
-                captionRefs.current[n] = el;
-              }}
-              className={styles.caption}
-              aria-hidden="true"
-            >
-              <p className={styles.name}>{t(COPY.trabajo.nextName)}</p>
-              <p className={styles.cat} style={{ color: 'var(--focus-magenta)' }}>
-                {t(COPY.trabajo.nextCat)}
-              </p>
-            </div>
+        <div className={styles.info}>
+          <div aria-live="polite" aria-atomic="true">
+            <p className={styles.category}>
+              {work ? t(work.category) : t(COPY.trabajo.nextCat)}
+              {work?.status && ' · ' + t(work.status)}
+            </p>
+            <h3 className={styles.name}>{work?.client ?? t(COPY.trabajo.nextName)}</h3>
+            {work && <p className={styles.service} style={{ color: ACCENT_TEXT[work.accent] }}>{service}</p>}
           </div>
-
+          {work ? (
+            <button
+              type="button"
+              className={`${ui.focusBtn} ${ui.focusBtnInverted}`}
+              aria-haspopup="dialog"
+              onClick={() => openCase(active)}
+            >
+              <FocusButtonContent mark="next">{t(COPY.trabajo.open)}</FocusButtonContent>
+            </button>
+          ) : (
+            <a href="#contacto" className={ui.focusBtn}>
+              <FocusButtonContent>{t(COPY.cta)}</FocusButtonContent>
+            </a>
+          )}
+        </div>
+        <div className={styles.body}>
           <div
             ref={deckRef}
             className={styles.deck}
@@ -609,11 +503,6 @@ export function Trabajo() {
             }}
           >
             {WORKS.map((w, i) => {
-              const service = w.caseStudy
-                ? t(w.caseStudy.service)
-                : w.services
-                    .map((id) => t(CASE_SERVICE_TITLE[id] ?? SERVICE_BY_ID[id].title))
-                    .join(' + ');
               const face = (
                 <span
                   ref={(el) => {
@@ -642,15 +531,11 @@ export function Trabajo() {
                         disablePictureInPicture
                         aria-hidden="true"
                         tabIndex={-1}
-                        onEnded={() => {
-                          endedRefs.current.add(i);
-                          setState(i, 'details');
-                        }}
+                        onEnded={() => setState(i, '')}
                       />
                     )}
                     <span className={styles.sheen} />
                     {w.video && <span className={styles.wait} />}
-                    <CaseStudyOverlay work={w} />
                   </span>
                 </span>
               );
@@ -661,25 +546,9 @@ export function Trabajo() {
                   ref={(el) => {
                     cardRefs.current[i] = el;
                   }}
-                  className={`${styles.card} ${styles.caseCard}`}
-                  tabIndex={0}
-                  aria-label={`${w.client}, ${service}. ${t(w.category)}.`}
-                  onClick={touch ? toggleTouchCase(i) : bringForward(i)}
-                  onFocus={() => {
-                    if (i !== motion.current.active) scrollToCase(i);
-                    if (!touch) setState(i, 'details');
-                  }}
-                  onBlur={(e) => {
-                    if (e.currentTarget.contains(e.relatedTarget as Node)) return;
-                    if (!endedRefs.current.has(i)) settle();
-                  }}
-                  onPointerEnter={(e) => {
-                    if (e.pointerType === 'mouse') setState(i, 'details');
-                  }}
-                  onPointerLeave={(e) => {
-                    if (e.pointerType !== 'mouse') return;
-                    if (!endedRefs.current.has(i)) settle();
-                  }}
+                  className={styles.card}
+                  aria-label={w.client}
+                  onClick={bringForward(i)}
                 >
                   {face}
                 </article>
@@ -692,9 +561,10 @@ export function Trabajo() {
                 cardRefs.current[n] = el;
               }}
               href="#contacto"
+              aria-label={t(COPY.trabajo.cta)}
               className={`${styles.card} ${styles.next}`}
               onClick={bringForward(n)}
-              onFocus={() => n !== motion.current.active && scrollToCase(n)}
+              tabIndex={-1}
             >
               <span
                 ref={(el) => {
@@ -711,6 +581,25 @@ export function Trabajo() {
           </div>
         </div>
       </div>
+      <dialog
+        className={styles.dialog}
+        ref={dialog}
+        aria-label={study?.client}
+        onClick={e => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
+        onClose={() => { setDetail(null); settle(); }}
+      >
+        {study && (
+          <div className={styles.detail}>
+            <button type="button" className={styles.close} aria-label={t(COPY.trabajo.close)}
+              onClick={() => dialog.current?.close()}>×</button>
+            {study.video && (
+              <video className={styles.player} controls playsInline muted autoPlay={!reduce}
+                src={study.video} poster={study.img} aria-label={study.client} />
+            )}
+            <CaseStudyOverlay work={study} />
+          </div>
+        )}
+      </dialog>
     </section>
   );
 }

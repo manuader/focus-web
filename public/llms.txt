@@ -3,29 +3,24 @@
 > Agencia de diseño integral y creación de contenido con base en Buenos Aires,
 > Argentina. Trabaja en español (rioplatense) e inglés.
 
-FOCUS no construye marcas desde cero: revela el ángulo que ya estaba ahí. Su
-concepto central es **el umbral**, el momento entre dos estados, cuando una
-identidad dejó de ser lo que era y todavía no es lo que será.
-
-Tagline: "El punto donde todo cambia".
+El equipo combina estrategia, diseño, producción audiovisual y tecnología. Investiga el negocio, su público y la competencia, planifica y produce las piezas y revisa los resultados para ajustar el trabajo.
 
 ## Servicios
 
-- **Identidad de marca** — naming, isologotipo, sistema completo, manual.
-- **Dirección de arte** — campañas, producción fotográfica, styling.
-- **Social media management** — contenido, planificación, comunidad, métricas.
-- **Contenido audiovisual** — piezas para social, film de marca, motion.
-- **Estrategia** — posicionamiento, arquitectura de marca, tono de voz.
-- **Páginas web** — diseño, desarrollo, SEO, mantenimiento.
-- **Editorial y packaging** — libros, catálogos, etiquetas, estuchería.
-
-También produce contenido con inteligencia artificial.
+- **Identidad de marca** — nombre, logo, paleta, tipografías y guía de uso.
+- **Gestión de redes sociales** — planificación, publicaciones, consultas y resultados.
+- **Páginas web** — diseño, desarrollo y mantenimiento.
+- **Automatizaciones con IA** — clasificación de consultas, registro de datos y borradores de respuestas.
+- **Edición de video** — reels, videos de YouTube y animaciones.
+- **Campañas publicitarias** — concepto, guiones y piezas para anuncios.
+- **Editorial y packaging** — revistas, catálogos, etiquetas y envases.
 
 ## Clientes
 
 - **Ader Studio** (arquitectura) — página web.
 - **OUSHY Studio** (estudio creativo) — página web.
 - **Top Láser** (imprenta) — página web; identidad de marca, social media management y contenido audiovisual.
+- **LyH Accesorios** (mayorista de accesorios) — gestión de redes y producción de reels.
 - **@santatuca** (creador de contenido) — edición de reels y videos de YouTube, y social media management.
 - **@chuchones_wines** (vinos boutique) — servicio integral de social media management.
 - **@rsh_consultora** (seguridad e higiene) — servicio integral de social media management.
@@ -43,4 +38,4 @@ También produce contenido con inteligencia artificial.
 - Email: info@focus-creatives.com
 - WhatsApp: +54 9 11 5926 4267
 - Ubicación: Buenos Aires, Argentina
-- Sitio: https://focus-creatives.com
+- Sitio: https://focuscreatives.net

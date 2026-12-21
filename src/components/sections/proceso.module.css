@@ -1,0 +1,191 @@
+.section {
+  padding: clamp(60px, 9svh, 110px) var(--edge);
+  background: var(--focus-paper);
+  color: var(--focus-ink);
+}
+
+.inner {
+  max-width: 1320px;
+  margin: auto;
+}
+
+.title {
+  margin: calc(.23em + 9px) 0 clamp(32px, 5svh, 60px);
+  font-size: clamp(38px, 4vw, 68px);
+  line-height: .95;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  text-transform: uppercase;
+}
+
+.steps {
+  --indent: clamp(40px, 4vw, 64px);
+  position: relative;
+  min-height: min(34.67vw + 48px, 506px);
+}
+
+.item {
+  width: 42%;
+  border-top: 1px solid #c6c7ca;
+}
+
+.item:last-child {
+  border-bottom: 1px solid #c6c7ca;
+}
+
+.item h3 {
+  margin: 0;
+}
+
+.button {
+  display: grid;
+  grid-template-columns: var(--indent) 1fr auto;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  min-height: clamp(72px, 6.3vw, 102px);
+  scroll-margin-top: 80px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: clamp(28px, 3vw, 48px);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.button span:first-child {
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: .05em;
+}
+
+.button span:last-child {
+  font-size: .8em;
+  font-weight: 300;
+}
+
+.button[aria-expanded=true] {
+  cursor: default;
+}
+
+.button[aria-expanded=true] span:last-child {
+  width: .34em;
+  height: .34em;
+  margin-right: .1em;
+  background: var(--focus-blue);
+}
+
+.button[aria-expanded=true] span,
+.button:hover, .button:focus-visible {
+  color: var(--focus-blue);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--focus-blue);
+}
+
+.description {
+  color: var(--focus-gray-700);
+  margin: -3px 4% 28px var(--indent);
+  max-width: 42ch;
+  min-height: 4lh;
+  font-size: clamp(17px, 1.35vw, 21px);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.example {
+  position: absolute;
+  inset: 0 0 auto 48%;
+  margin: 0;
+}
+
+.player {
+  display: block;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  background: none;
+  color: inherit;
+  border: none;
+  cursor: pointer;
+}
+
+.clip {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3/2;
+  height: auto;
+  background: var(--focus-gray-100);
+}
+
+.toolbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  gap: 12px;
+  padding-top: 5px;
+  font-size: 16px;
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+
+.toolbar::before, .toolbar::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: #d5d5d5;
+}
+
+.toolbar::after {
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+  transition: transform .2s linear;
+  background: var(--focus-blue);
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--focus-blue);
+}
+
+.player:focus-visible { outline: 2px solid var(--focus-blue); outline-offset: 4px; }
+.player:hover .action { text-decoration: underline; }
+.accessible { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.fallback { font-size: 16px; margin-top: 8px; }
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .example { animation: develop .36s ease-out; }
+  @keyframes develop { from { opacity: .35; filter: blur(4px); } }
+}
+
+@media (min-width: 701px) and (max-width: 900px) {
+  .steps { --indent: 34px; }
+  .button { font-size: 27px; min-height: 64px; }
+  .description { margin: 0 0 20px var(--indent); }
+  .example { top: 50%; transform: translateY(-50%); }
+  .toolbar { font-size: 15px; }
+}
+
+@media (max-width: 700px) {
+  .steps { --indent: 36px; min-height: 0; padding-bottom: 0; }
+  .item { width: 100%; }
+  .button { min-height: 64px; font-size: clamp(26px, 7vw, 34px); }
+  .title { font-size: clamp(30px, 8.3vw, 46px); }
+  .description { min-height: 0; margin: 0 0 20px var(--indent); }
+  .example { position: static; margin: 0 0 12px; }
+  .toolbar { font-size: 15px; padding-block: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toolbar::after { transition: none; }
+}

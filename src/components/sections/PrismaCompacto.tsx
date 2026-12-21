@@ -8,16 +8,13 @@ import { createPrismScene, type PrismScene } from './prismScene';
 import { SPECTRUM } from './spectrum';
 import styles from './servicios.module.css';
 
-const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
-
 interface Props {
   sectionRef: RefObject<HTMLElement | null>;
-  bandRefs: RefObject<Array<HTMLAnchorElement | null>>;
-  onRays: (rays: readonly number[]) => void;
+  bandRefs: RefObject<Array<HTMLElement | null>>;
 }
 
-/** The current prism, driven in both directions by the section scroll. */
-export function PrismaCompacto({ sectionRef, bandRefs, onRays }: Props) {
+/** Scrub the prism and all seven services with the same reversible timeline. */
+export function PrismaCompacto({ sectionRef, bandRefs }: Props) {
   const { t } = useTranslate();
   const reduce = useReducedMotion();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -25,32 +22,37 @@ export function PrismaCompacto({ sectionRef, bandRefs, onRays }: Props) {
   const tagRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
+    const section = sectionRef.current;
     const panel = panelRef.current;
     const canvas = canvasRef.current;
-    if (!panel || !canvas) return;
+    if (!section || !panel || !canvas) return;
 
     const scene: PrismScene | null = createPrismScene(canvas, SPECTRUM);
     if (!scene) return;
 
     let raf = 0;
     let visible = false;
-    let primed = false;
-    let shown = -0.16;
+    let shown: number | undefined;
+    const bands = bandRefs.current;
 
+    // The sticky travel is the trailing spacer, independent of open details.
+    // The menu anchor lands at the end of that travel, with all services lit.
+    let travel = 0;
     const progress = () => {
-      const section = sectionRef.current;
-      if (!section) return -0.16;
-      const rect = section.getBoundingClientRect();
-      const range = Math.max(1, rect.height - window.innerHeight);
-      return clamp(-rect.top / range, -0.16, 0.96);
+      if (reduce) return 0.96;
+      const top = section.getBoundingClientRect().top;
+      const approach = window.innerHeight * 0.45;
+      const fraction = (approach + 72 - top) / (approach + travel);
+      return Math.max(-0.16, Math.min(0.96, fraction * 1.12 - 0.16));
     };
 
     const measure = () => {
+      travel = parseFloat(getComputedStyle(section, '::after').height);
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
       if (width < 10 || height < 10) return;
       const canvasBox = canvas.getBoundingClientRect();
-      const measuredEntries = bandRefs.current.map((band) => {
+      const measuredEntries = bands.map((band) => {
         const box = band?.getBoundingClientRect();
         if (!box) return null;
         return {
@@ -85,6 +87,7 @@ export function PrismaCompacto({ sectionRef, bandRefs, onRays }: Props) {
         `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) ` +
         `translate(-50%, -50%) rotate(${sceneFrame.tag.angle.toFixed(4)}rad)`;
       tag.style.opacity = sceneFrame.tag.opacity.toFixed(3);
+      tag.tabIndex = sceneFrame.tag.opacity > 0.5 ? 0 : -1;
       tag.style.pointerEvents = sceneFrame.tag.opacity > 0.5 ? 'auto' : 'none';
     };
 
@@ -93,18 +96,18 @@ export function PrismaCompacto({ sectionRef, bandRefs, onRays }: Props) {
       if (!visible) return;
 
       const target = progress();
-      if (!primed || reduce) {
-        shown = target;
-        primed = true;
-      } else {
-        shown += (target - shown) * 0.18;
-        if (Math.abs(target - shown) < 0.0001) shown = target;
-      }
-
+      if (shown === undefined || Math.abs(target - shown) < 0.0005) shown = target;
+      else shown += (target - shown) * 0.18;
       const sceneFrame = scene.render(shown, reduce ? 0 : now / 1000);
       placeTag(sceneFrame);
-      onRays(sceneFrame.rays);
-      if (!reduce || shown !== target) raf = requestAnimationFrame(frame);
+      sceneFrame.rays.forEach((ray, index) => {
+        const band = bands[index];
+        const value = ray.toFixed(3);
+        if (band && band.style.getPropertyValue('--ray') !== value) {
+          band.style.setProperty('--ray', value);
+        }
+      });
+      if (!reduce) raf = requestAnimationFrame(frame);
     };
 
     const kick = () => {
@@ -122,31 +125,33 @@ export function PrismaCompacto({ sectionRef, bandRefs, onRays }: Props) {
           raf = 0;
         }
       },
-      { rootMargin: '120px 0px' },
+      { rootMargin: '50px 0px' },
     );
     const ro = new ResizeObserver(() => {
       measure();
       kick();
     });
-    const onScroll = () => kick();
 
     io.observe(panel);
     ro.observe(canvas);
-    window.addEventListener('scroll', onScroll, { passive: true });
+    // Moving the open panel can shift rays without resizing the canvas.
+    bands.forEach(band => {
+      if (band?.parentElement) ro.observe(band.parentElement);
+    });
+    ro.observe(section);
     measure();
 
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();
-      window.removeEventListener('scroll', onScroll);
     };
-  }, [bandRefs, onRays, reduce, sectionRef]);
+  }, [bandRefs, reduce, sectionRef]);
 
   return (
     <div ref={panelRef} className={styles.prismPanel}>
       <canvas ref={canvasRef} className={styles.prismCanvas} aria-hidden="true" />
-      <a ref={tagRef} href="#contacto" className={styles.prismTag}>
+      <a ref={tagRef} href="#contacto" aria-label={t(COPY.servicios.beamCta)} className={styles.prismTag}>
         {t(COPY.servicios.beam)}
       </a>
     </div>

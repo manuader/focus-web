@@ -27,6 +27,19 @@ export function Preloader() {
   const logoRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
+    // Respect the section's own scroll margin, including the prism animation.
+    const hash = window.location.hash;
+    const targetSection = document.getElementById(hash.slice(1));
+    if (targetSection?.matches('section')) {
+      setDone(true);
+      const frame = requestAnimationFrame(() => {
+        if (window.location.hash === hash) {
+          targetSection.scrollIntoView({ behavior: 'instant', block: 'start' });
+        }
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+
     // Under reduced motion CSS already hides the overlay; skip the sequence
     // so nothing is locked or delayed.
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {

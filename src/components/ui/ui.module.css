@@ -78,220 +78,90 @@
   animation-iteration-count: infinite;
 }
 
-/* ---- Buttons / magnetic links ----
-   `--btn-accent` sets the hover color (defaults to green). */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.btnLine {
-  display: block;
-  width: 26px;
-  height: 1px;
-  background: currentColor;
-  flex: none;
-}
-.btnSolid {
-  background: var(--focus-paper);
-  color: var(--focus-ink);
-  transition: background 0.35s, color 0.35s, transform 0.4s var(--ease-out-expo);
-}
-.btnSolid:hover {
-  background: var(--btn-accent, var(--focus-green));
-  color: var(--focus-ink);
-}
-.btnGhost {
-  border: 1px solid rgba(246, 246, 244, 0.32);
-  color: var(--focus-paper);
-  transition: border-color 0.35s, color 0.35s, transform 0.4s var(--ease-out-expo);
-}
-.btnGhost:hover {
-  border-color: var(--btn-accent, var(--focus-green));
-  color: var(--btn-accent, var(--focus-green));
-}
-
-/* ---- FOCUS optical CTA system ----
-   The action stays legible; the brand spectrum is a clipped corner accent,
-   borrowed from the value cards. The circles are the only colour gesture:
-   no halo competes with the typography or the rest of the composition. */
+/* The label and mark share the same baseline area in every action. */
 .focusBtn {
-  --focus-btn-height: 54px;
-  --focus-btn-orb: 54px;
-  --focus-btn-radius: 26px;
   position: relative;
   display: inline-flex;
   align-items: center;
-  min-width: 0;
-  min-height: var(--focus-btn-height);
-  overflow: hidden;
-  padding: 12px 70px 12px 20px;
-  border: 1px solid var(--focus-paper);
-  border-radius: var(--focus-btn-radius);
-  background: rgba(10, 10, 11, 0.94);
+  justify-content: center;
+  gap: 14px;
+  min-height: 48px;
+  max-width: 100%;
+  padding: 10px 18px 10px 21px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: rgba(20, 20, 22, .73);
   color: var(--focus-paper);
   text-decoration: none;
   cursor: pointer;
-  isolation: isolate;
-  scale: 1;
-  transform-origin: center;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    scale 0.55s var(--ease-out-expo),
-    background-color 0.45s ease,
-    border-color 0.4s ease,
-    color 0.4s ease;
-}
-.focusBtnLabel {
-  position: relative;
-  z-index: 3;
-  color: var(--focus-paper);
-  white-space: nowrap;
-  font-size: clamp(15px, 1.15vw, 17px);
-  font-weight: 800;
-  letter-spacing: 0.045em;
-  line-height: 1.1;
-  text-transform: uppercase;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
-}
-.focusBtnOrbs {
-  position: absolute;
-  z-index: 1;
-  inset: 0 0 0 auto;
-  width: 26%;
-  pointer-events: none;
-}
-.focusBtnOrb {
-  position: absolute;
-  width: var(--focus-btn-orb);
-  height: var(--focus-btn-orb);
-  border-radius: 50%;
-  opacity: 0.9;
-  will-change: transform;
-  transition: transform 0.72s var(--ease-out-expo);
-}
-.focusBtnOrbGreen {
-  top: calc(var(--focus-btn-orb) * -0.537);
-  right: 1px;
-  background: var(--focus-green);
-  transform: scale(1);
-  transform-origin: 100% 0;
-}
-.focusBtnOrbBlue {
-  top: calc(var(--focus-btn-orb) * -0.574);
-  right: calc(var(--focus-btn-orb) * -0.278);
-  background: var(--focus-blue);
-  transform: scale(1);
-  transform-origin: 100% 0;
-  transition-delay: 0.035s;
-}
-.focusBtnOrbMagenta {
-  top: calc(var(--focus-btn-orb) * -0.241);
-  right: calc(var(--focus-btn-orb) * -0.574);
-  background: var(--focus-magenta);
-  transform: scale(1);
-  transform-origin: 100% 0;
-  transition-delay: 0.07s;
-}
-.focusBtn:is(:hover, :focus-visible) {
-  border-color: var(--focus-paper);
-  color: var(--focus-paper);
-  scale: 1.025;
-}
-.focusBtn:is(:hover, :focus-visible) .focusBtnLabel {
-  color: var(--focus-paper);
-}
-.focusBtn:is(:hover, :focus-visible) .focusBtnOrbGreen {
-  transform: translate(-2px, 1px) scale(1.3);
-}
-.focusBtn:is(:hover, :focus-visible) .focusBtnOrbBlue {
-  transform: translate(-1px, 1px) scale(1.38);
-}
-.focusBtn:is(:hover, :focus-visible) .focusBtnOrbMagenta {
-  transform: translate(0, -1px) scale(1.42);
-}
-.focusBtn:focus-visible {
-  outline: 2px solid var(--focus-paper);
-  outline-offset: 5px;
 }
 
-/* Primary actions keep the same clean surface and are distinguished by a
-   slightly more generous interaction, not by adding another visual effect. */
-.focusBtnPrimary {
-  border-color: var(--focus-paper);
+/* Four open corners frame the label without affecting the hit area. */
+.focusBtn:not(.focusBtnInverted)::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  --line: linear-gradient(currentColor, currentColor);
+  background:
+    var(--line) left top, var(--line) left top,
+    var(--line) right top, var(--line) right top,
+    var(--line) left bottom, var(--line) left bottom,
+    var(--line) right bottom, var(--line) right bottom;
+  background-size: 11px 1.5px, 1.5px 11px;
+  background-repeat: no-repeat;
 }
-.focusBtnPrimary:is(:hover, :focus-visible) {
-  scale: 1.04;
+
+.focusBtnLabel {
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
-.focusBtnSecondary {
-  color: var(--focus-paper);
+
+.contactMark, .arrowMark {
+  flex: none;
+  display: block;
+  pointer-events: none;
 }
+.contactMark { width: 7px; height: 7px; background: var(--focus-green); }
+.arrowMark { width: 17px; height: 17px; }
+
 .focusBtnInverted {
-  border-color: var(--focus-paper);
   background: var(--focus-paper);
   color: var(--focus-ink);
 }
-.focusBtnInverted .focusBtnLabel {
-  color: var(--focus-ink);
-  text-shadow: none;
+
+.focusBtn:is(:hover, :focus-visible) {
+  background: #272729;
+  color: var(--focus-green);
 }
-.focusBtnInverted .focusBtnOrbs {
-  opacity: 0.62;
-  transition: opacity 0.45s ease;
-}
+
 .focusBtnInverted:is(:hover, :focus-visible) {
-  border-color: var(--focus-paper);
-  background: var(--focus-ink);
-  color: var(--focus-paper);
+  background: var(--focus-green);
+  color: var(--focus-ink);
 }
-.focusBtnInverted:is(:hover, :focus-visible) .focusBtnLabel {
-  color: var(--focus-paper);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+
+.focusBtn:focus-visible {
+  outline: 2px solid var(--focus-paper);
+  outline-offset: 4px;
 }
-.focusBtnInverted:is(:hover, :focus-visible) .focusBtnOrbs {
-  opacity: 1;
-}
+
 .focusBtnCompact {
-  --focus-btn-height: 42px;
-  --focus-btn-orb: 46px;
-  --focus-btn-radius: 20px;
-  padding: 10px 58px 10px 20px;
+  min-height: 44px;
+  gap: 12px;
+  padding: 9px 15px 9px 18px;
 }
-.focusBtnCompact .focusBtnLabel {
-  font-size: 12px;
-  letter-spacing: 0.12em;
+.focusBtnCompact .focusBtnLabel { font-size: 14px; }
+
+@media (max-width: 420px) {
+  .focusBtn { padding-inline: 15px 13px; gap: 10px; }
+  .focusBtnLabel { letter-spacing: .025em; }
 }
 
-@media (max-width: 700px) {
-  .focusBtn {
-    --focus-btn-height: 48px;
-    --focus-btn-orb: 48px;
-    --focus-btn-radius: 23px;
-    padding: 10px 62px 10px 16px;
-  }
-  .focusBtnLabel {
-    font-size: 15px;
-    letter-spacing: 0.025em;
-  }
-  .focusBtnCompact {
-    --focus-btn-height: 44px;
-    --focus-btn-orb: 46px;
-    --focus-btn-radius: 21px;
-    padding: 10px 58px 10px 18px;
-  }
-  .focusBtnCompact .focusBtnLabel {
-    font-size: 12px;
-    letter-spacing: 0.1em;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .focusBtn,
-  .focusBtnOrb {
-    transition: none;
-  }
+@media (max-width: 350px) {
+  .focusBtn { padding-inline: 12px; gap: 8px; }
 }

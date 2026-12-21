@@ -1,114 +1,128 @@
 .contacto {
   position: relative;
-  min-height: 92vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  /* The bottom padding is the watermark's band, reserved. The ghost is
-     26vw tall at line-height 0.8 and hangs 4vw below the edge, so it owns
-     roughly the last 21vw of the section; content stops above it instead
-     of being layered over it. */
-  padding: 130px 40px clamp(150px, 23vw, 330px);
+  isolation: isolate;
+  padding: clamp(84px, 10svh, 144px) var(--edge) 0;
   background: var(--focus-ink);
   overflow: hidden;
 }
-.bgWrap {
-  position: absolute;
-  inset: -12%;
-  will-change: transform;
-}
+.bgWrap { position: absolute; inset: -18%; z-index: -3; }
 .bg {
   object-fit: cover;
-  filter: grayscale(1) brightness(0.3) contrast(1.25) blur(7px);
+  object-position: 50% 81%;
+  filter: blur(26px) brightness(.74) saturate(1.4);
 }
 .overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(10, 10, 11, 0.8),
-    rgba(10, 10, 11, 0.4),
-    rgba(10, 10, 11, 0.95)
-  );
-}
-.ghost {
-  position: absolute;
-  left: 50%;
-  bottom: -4vw;
-  transform: translateX(-50%);
-  font-family: var(--font-logo);
-  font-weight: 800;
-  font-size: 26vw;
-  line-height: 0.8;
-  letter-spacing: -0.02em;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(246, 246, 244, 0.14);
-  pointer-events: none;
-  white-space: nowrap;
+  z-index: -2;
+  background:
+    linear-gradient(180deg, var(--focus-ink), transparent 46%, #0a0a0b66 75%, var(--focus-ink)),
+    linear-gradient(105deg, #0a0a0beb 8%, #0a0a0ba1 48%, #0a0a0bec 95%);
 }
 .inner {
-  position: relative;
   max-width: 1320px;
-  margin: 0 auto;
-  width: 100%;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr minmax(310px, 33%);
+  align-items: center;
+  gap: 5%;
 }
-/* Section label: serif italic, unnumbered — matches ui.eyebrowSection. */
-.eyebrow {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 400;
-  font-size: clamp(19px, 1.9vw, 26px);
-  letter-spacing: 0;
-  text-transform: none;
-  line-height: 1.5;
-  color: var(--focus-gray-300);
-  margin-bottom: 28px;
-}
-/* "Lo que ya es tuyo" is 17 characters against the old title's 11, so the ramp
-   is gentler than the previous 46px/9vw/168px. Measured against Rotis: the
-   second line stays unbroken from 375px up, and the 140px cap keeps the long
-   English line ("What is already yours") inside the 1320px column on the
-   widest screens, where 168px would have pushed it onto a third line. */
 .title {
-  position: relative;
-  margin: 0;
-  font-size: clamp(42px, 8.2vw, 140px);
-  line-height: 0.88;
+  margin: calc(.27em + 14px) 0 0;
+  font-size: min(10.25vw, 146px);
+  line-height: .9;
+  letter-spacing: -.046em;
   font-weight: 800;
-  letter-spacing: -0.04em;
   text-transform: uppercase;
 }
-.titleAlt {
-  font-weight: 300;
-  font-style: italic;
-  color: var(--focus-gray-300);
-}
-.cta {
-  margin-top: 60px;
-  max-width: 940px;
-}
-/* A row while they fit, stacked once they do not. The buttons size to their
-   own labels, so the row breaks where the content actually needs it rather
-   than at a width guessed in advance. */
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
+.title em { font-weight: 300; }
+.panel {
+  width: 100%;
+  max-width: 392px;
+  display: grid;
   gap: 14px;
+  justify-self: end;
 }
-.btn {
+.panel p {
+  margin: 0 0 10px;
+  max-width: 32ch;
+  text-wrap: pretty;
+  font-size: clamp(21px, 1.8vw, 27px);
+  line-height: 1.22;
+}
+.panel .btn {
+  min-height: 54px;
   justify-content: space-between;
-  overflow-wrap: anywhere;
 }
-
-@media (max-width: 700px) {
-  .contacto { padding: 104px var(--edge) clamp(120px, 26vw, 200px); }
-  .eyebrow { margin-bottom: 22px; }
-  .cta { margin-top: 44px; }
-  /* Full width and stacked: three side-by-side bars would each be too narrow
-     to read, and the address alone is wider than the gutter allows. */
-  .actions { gap: 12px; }
-  .btn {
-    width: 100%;
-  }
+.panel .primary {
+  background: #191a1a;
+  color: var(--focus-green);
+}
+.panel .primary:is(:hover,:focus-visible) {
+  background: var(--focus-green);
+  color: var(--focus-ink);
+}
+.panel .primary:is(:hover,:focus-visible) span:last-child { background: currentColor; }
+.mail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+  font-size: 18px;
+}
+.mail a {
+  user-select: all;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.mail button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+  gap: 7px;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+  color: #d1d3d9;
+  cursor: pointer;
+}
+.mail button:is(:hover,:focus-visible) { color: var(--focus-green); }
+.mail :focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+.ghost {
+  position: relative;
+  margin: clamp(52px, 6vw, 104px) calc(-1 * var(--edge)) -3.2vw;
+  text-align: center;
+  font-family: var(--font-logo);
+  font-weight: 400;
+  font-size: 25.6vw;
+  line-height: .8;
+  letter-spacing: -.045em;
+  color: transparent;
+  -webkit-text-stroke: 1px #f6f6f444;
+  pointer-events: none;
+  user-select: none;
+}
+@media (min-width: 801px) and (max-width: 980px) {
+  .title { font-size: min(10.25vw, calc(17vw - 66px)); }
+}
+@media (max-width: 800px) {
+  .inner { grid-template-columns: 1fr; gap: 26px; }
+  .panel { max-width: 480px; justify-self: start; gap: 10px; }
+  .title { margin-top: calc(.26em + 12px); font-size: min(16vw, 96px); }
+  .panel p { margin-bottom: 12px; }
+  .ghost { margin-top: 36px; }
+  .contacto { padding-top: 60px; }
+}
+@media (max-width: 360px) {
+  .mail { font-size: 16px; }
+  .mail button { gap: 5px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bgWrap { transform: none !important; }
 }

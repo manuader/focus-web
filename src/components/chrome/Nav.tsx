@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useTranslate } from '@/hooks/useTranslate';
 import { useWindowScroll } from '@/hooks/useWindowScroll';
-import { useMagnetic } from '@/hooks/useMagnetic';
 import { FocusButtonContent } from '@/components/ui/FocusButtonContent';
 import { NAV_LINKS, COPY, CONTACT } from '@/lib/content';
 import styles from './chrome.module.css';
@@ -16,7 +15,6 @@ export function Nav() {
   const { t } = useTranslate();
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
-  const ctaRef = useMagnetic<HTMLAnchorElement>();
 
   // React bails out when the boolean is unchanged, so this only re-renders
   // when we actually cross the 60px threshold.
@@ -25,6 +23,11 @@ export function Nav() {
   // Lock body scroll and allow Escape to close while the menu is open.
   useEffect(() => {
     if (!open) return;
+    const desktop = window.matchMedia('(min-width: 701px)');
+    const closeOnDesktop = () => { if (desktop.matches) setOpen(false); };
+    desktop.addEventListener('change', closeOnDesktop);
+    const background = document.querySelectorAll<HTMLElement>('main:not([inert]), footer:not([inert])');
+    background.forEach(el => { el.inert = true; });
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
@@ -32,6 +35,8 @@ export function Nav() {
     };
     window.addEventListener('keydown', onKey);
     return () => {
+      desktop.removeEventListener('change', closeOnDesktop);
+      background.forEach(el => { el.inert = false; });
       document.body.style.overflow = prev;
       window.removeEventListener('keydown', onKey);
     };
@@ -85,9 +90,8 @@ export function Nav() {
           ))}
           {LangToggle}
           <a
-            ref={ctaRef}
             href="#contacto"
-            className={`${ui.focusBtn} ${ui.focusBtnPrimary} ${ui.focusBtnCompact} ${styles.navCta}`}
+            className={`${ui.focusBtn} ${ui.focusBtnCompact} ${styles.navCta}`}
           >
             <FocusButtonContent>{t(COPY.cta)}</FocusButtonContent>
           </a>
@@ -109,7 +113,7 @@ export function Nav() {
       </nav>
 
       {/* Mobile overlay menu */}
-      <div className={`${styles.menu} ${open ? styles.menuOpen : ''}`} aria-hidden={!open}>
+      <div className={`${styles.menu} ${open ? styles.menuOpen : ''}`} aria-hidden={!open} inert={!open}>
         <div className={styles.menuGlow} aria-hidden="true" />
         <nav className={styles.menuLinks} aria-label={t(COPY.a11y.menu)}>
           {NAV_LINKS.map((l, i) => (
@@ -129,7 +133,7 @@ export function Nav() {
           {LangToggle}
           <a
             href="#contacto"
-            className={`${ui.focusBtn} ${ui.focusBtnPrimary} ${styles.menuCta}`}
+            className={`${ui.focusBtn} ${styles.menuCta}`}
             tabIndex={open ? 0 : -1}
             onClick={() => setOpen(false)}
           >

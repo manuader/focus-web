@@ -1,164 +1,192 @@
-/*
- * Servicios — the previous optical-bench composition, with the current
- * three-dimensional prism. One compact, reversible scroll timeline drives
- * both the light and its matching service band.
- */
-.prisma {
-  position: relative;
-  height: 230vh;
-  height: 230svh;
+section.prisma[id] {
+  --travel: 68svh;
+  scroll-margin-top: calc(72px - var(--travel));
   background: var(--focus-ink);
-  color: var(--focus-paper);
+}
+
+.prisma::after {
+  content: '';
+  display: block;
+  height: var(--travel);
 }
 
 .inner {
   position: sticky;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100vh;
-  height: 100svh;
-  padding: 88px 40px 28px;
-  overflow: hidden;
+  top: 72px;
+  padding: clamp(30px, 4svh, 60px) var(--edge) clamp(32px, 5svh, 72px);
+  max-width: calc(1320px + 2 * var(--edge));
+  margin: 0 auto;
 }
 
 .header {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 40px;
-  width: 100%;
-  max-width: 1320px;
-  margin: 0 auto 30px;
-  flex: none;
-  flex-wrap: wrap;
-}
-
-.eyebrow {
-  margin-bottom: 16px;
+  gap: 24px;
+  margin-bottom: clamp(24px, 3.5svh, 46px);
 }
 
 .title {
-  margin: 0;
-  font-size: clamp(28px, 3.4vw, 54px);
-  line-height: 0.95;
+  margin: calc(.23em + 9px) 0 0;
+  font-size: clamp(38px, 4vw, 68px);
+  line-height: .95;
   font-weight: 800;
-  letter-spacing: -0.035em;
+  letter-spacing: -.035em;
   text-transform: uppercase;
 }
 
 .intro {
-  max-width: 340px;
+  max-width: 360px;
   margin: 0;
   color: var(--focus-gray-300);
-  font-size: 15px;
-  font-weight: 300;
-  line-height: 1.6;
+  font-size: 17px;
+  line-height: 1.4;
+  text-wrap: pretty;
 }
 
 .stage {
-  position: relative;
-  display: flex;
-  flex: 1;
-  align-items: stretch;
-  width: 100%;
-  max-width: 1320px;
-  min-height: 0;
-  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 44% minmax(0, 1fr);
 }
 
 .bands {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex: 0 0 min(42%, 520px);
-  flex-direction: column;
-  justify-content: center;
-  gap: 7px;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.item {
+  min-width: 0;
+  scroll-margin-block: 84px 16px;
+  --gutter: clamp(12px, 1.4vw, 24px);
+  --indent: clamp(34px, 3.4vw, 52px);
 }
 
 .band {
-  position: relative;
-  display: block;
-  height: 64px;
-  overflow: hidden;
-  color: var(--focus-paper);
-  opacity: var(--band-opacity);
-  will-change: opacity;
-}
-
-.bandFill {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--c) 38%, var(--focus-ink)) 0%,
-    var(--c) 62%
-  );
-  --hover-y: 1;
-  transform-origin: right;
-  transform: scaleX(var(--band-scale)) scaleY(var(--hover-y));
-  filter: saturate(var(--band-saturation)) drop-shadow(0 0 var(--band-glow) var(--c));
-  will-change: filter, transform;
-}
-
-.bandRow {
-  position: relative;
-  z-index: 1;
   display: grid;
-  grid-template-columns: 38px minmax(160px, 0.95fr) minmax(170px, 1.05fr);
+  grid-template-columns: var(--indent) minmax(0, 1fr) 34px;
   align-items: center;
-  gap: 16px;
-  height: 100%;
-  padding: 0 20px;
+  list-style: none;
+  cursor: pointer;
+  padding: 10px var(--gutter);
+  min-height: clamp(68px, 8svh, 88px);
+  position: relative;
+  isolation: isolate;
+  color: var(--focus-paper);
+  opacity: calc(.32 + .68 * var(--ray, 1));
+}
+
+.band::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  transform-origin: right;
+  transform: scaleX(calc(.08 + .92 * var(--ray, 1)));
+  background: linear-gradient(to right,
+    color-mix(in srgb, var(--c) 24%, var(--focus-ink)),
+    color-mix(in srgb, var(--c) 37%, var(--focus-ink)) 78%,
+    var(--c) 100%);
+}
+
+.item[open] .band, .band:focus-visible {
+  opacity: 1;
+}
+
+.item[open] .band::before, .band:focus-visible::before {
+  transform: none;
+}
+
+.item:not([open]) .band:not(:focus-visible) .bandDetail {
+  opacity: clamp(0, calc((var(--ray, 1) - .25) * 2), 1);
+}
+
+.band::-webkit-details-marker { display: none; }
+.band:focus-visible,
+.scope a:focus-visible {
+  outline: 2px solid var(--focus-paper);
+  outline-offset: 2px;
 }
 
 .bandNum {
-  font-size: clamp(16px, 1.4vw, 23px);
-  font-weight: 300;
-  -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1.1px currentColor;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .06em;
+}
+
+.bandCopy {
+  display: grid;
+  gap: 4px;
+  padding-right: 12px;
+  overflow-wrap: anywhere;
 }
 
 .bandTitle {
-  margin: 0;
-  font-size: clamp(15px, 1.55vw, 23px);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.02em;
   text-transform: uppercase;
+  font-size: clamp(18px, 1.55vw, 25px);
+  letter-spacing: .012em;
+  line-height: 1.05;
+  font-weight: 800;
 }
 
 .bandDetail {
-  min-width: 0;
-  max-width: 300px;
-  color: var(--focus-paper);
-  font-size: clamp(14px, 1.15vw, 16px);
-  font-weight: 600;
-  line-height: 1.22;
-  text-align: left;
-  opacity: var(--detail-progress);
-  transform: translateX(calc((1 - var(--detail-progress)) * 14px));
-  will-change: opacity, transform;
+  font-size: clamp(16px, 1.14vw, 18px);
+  line-height: 1.24;
+  text-wrap: pretty;
 }
 
-.band:hover .bandFill,
-.band:focus-visible .bandFill {
-  --hover-y: 1.12;
-  filter: saturate(1.35) drop-shadow(0 0 16px var(--c));
+.toggle {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgb(10 10 11 / .77);
+  color: white;
+  display: grid;
+  place-items: center;
 }
 
-.band:focus-visible {
-  outline: 2px solid var(--focus-paper);
-  outline-offset: 3px;
+.toggle::before, .toggle::after {
+  grid-area: 1 / 1;
+  content: '';
+  background: currentColor;
+  width: 12px;
+  height: 2px;
 }
 
-.bench {
-  position: relative;
-  flex: 1 1 420px;
-  min-width: 320px;
+.toggle::after { width: 2px; height: 12px; }
+.item[open] .toggle::after { display: none; }
+.item[open] .toggle, .band:is(:hover,:focus-visible) .toggle {
+  background: var(--focus-paper);
+  color: var(--focus-ink);
 }
+
+.scope {
+  padding: 16px var(--gutter) 10px calc(var(--gutter) + var(--indent));
+  background: color-mix(in srgb, var(--c) 6%, #111114);
+  box-shadow: inset 3px 0 var(--c);
+}
+
+.scope p {
+  margin: 0 0 6px;
+  line-height: 1.43;
+  font-size: 17px;
+  max-width: 51ch;
+  text-wrap: pretty;
+}
+
+.scope a {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.bench { position: relative; min-width: 0; }
 
 .prismPanel {
   position: absolute;
@@ -202,149 +230,43 @@
   color: var(--focus-blue);
 }
 
-.foot {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  padding-top: 8px;
-  width: 100%;
-  max-width: 1320px;
-  margin: 0 auto;
-  color: var(--focus-gray-400);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
+@media (max-width: 1050px) {
+  .stage { grid-template-columns: 50% minmax(0, 1fr); }
 }
 
-.foot b {
-  color: var(--focus-green);
-}
-
-@media (max-width: 900px) {
-  .stage {
-    min-height: 540px;
-  }
-
-  .bands {
-    flex-basis: 47%;
-  }
-
-  .bandRow {
-    grid-template-columns: 34px minmax(135px, 0.9fr) minmax(150px, 1.1fr);
-    gap: 12px;
-    padding-inline: 14px;
-  }
-
-  .bandDetail {
-    max-width: none;
-    font-size: 14px;
-  }
-}
-
-@media (max-width: 760px) {
-  .prisma {
-    height: 230vh;
-    height: 230svh;
-  }
-
-  .inner {
-    padding: 70px var(--edge) 20px;
-  }
+@media (max-width: 840px) {
+  section.prisma[id] { --travel: 38svh; }
+  .inner { padding-block: 28px 36px; }
 
   .header {
     display: block;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
 
-  .title {
-    font-size: clamp(30px, 9vw, 42px);
-  }
+  .title { font-size: clamp(32px, 9vw, 46px); }
+  .intro { margin-top: 12px; font-size: 16px; max-width: 44ch; }
 
-  .intro {
-    display: none;
-  }
-
-  .stage {
-    display: grid;
-    grid-template-rows: minmax(145px, 0.7fr) auto;
-  }
-
+  .stage { grid-template-columns: minmax(0, 1fr); }
   .bench {
     grid-area: 1 / 1;
-    min-width: 0;
-    height: auto;
-    min-height: 145px;
+    height: clamp(150px, 50vw, 280px);
+    margin-bottom: 12px;
   }
-
-  .bands {
-    grid-area: 2 / 1;
-    gap: 5px;
-    padding-top: 8px;
-  }
-
-  .band {
-    height: 60px;
-  }
-
-  .bandRow {
-    grid-template-columns: 24px minmax(0, 0.88fr) minmax(0, 1.12fr);
-    gap: 6px;
-    padding: 0 8px;
-  }
-
-  .bandTitle {
-    font-size: clamp(13px, 3.8vw, 17px);
-    line-height: 1.02;
-  }
-
-  .bandDetail {
-    max-width: none;
-    font-size: clamp(13px, 3.25vw, 14px);
-    line-height: 1.18;
-  }
-
-  .foot {
-    padding-top: 10px;
-  }
+  .bands { grid-area: 2 / 1; gap: 5px; }
+  .band { grid-template-columns: var(--indent) minmax(0, 1fr) 28px; padding-block: 13px; }
+  .item { --indent: 29px; }
+  .bandNum { font-size: 14px; }
+  .bandTitle { font-size: clamp(17px, 4.6vw, 20px); }
+  .toggle { width: 28px; height: 28px; }
+  .scope { padding-inline: 18px; }
+  .scope p { max-width: 62ch; }
 }
 
-@media (max-width: 760px) and (max-height: 720px) {
-  .inner {
-    padding-top: 58px;
-  }
-
-  .eyebrow {
-    margin-bottom: 9px;
-  }
-
-  .band {
-    height: 46px;
-  }
-
-  .bandTitle {
-    font-size: 13px;
-  }
-
-  .bandDetail {
-    font-size: 12px;
-    line-height: 1.12;
-  }
+@media (max-width: 360px) {
+  .item { --gutter: 9px; --indent: 25px; }
+  .bandCopy { padding-right: 7px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .band {
-    opacity: 1;
-    transform: none;
-  }
-
-  .bandFill,
-  .bandDetail {
-    transition: none;
-  }
-
-  .bandDetail {
-    opacity: 1;
-    transform: none;
-  }
+  section.prisma[id] { --travel: 0px; }
 }

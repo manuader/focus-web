@@ -1,0 +1,27 @@
+.page { max-width: 1440px; margin: auto; padding: 20px var(--edge) 50px; }
+.nav { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #ffffff44; padding-bottom: 16px; }
+.page a, .nav button { display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: 700; }
+.nav button { border: 0; background: transparent; color: inherit; cursor: pointer; }
+.nav button:hover { color: var(--focus-green); }
+.page header { margin-block: clamp(44px, 6vw, 92px); }
+.page h1 { margin: 14px 0 26px; font-size: min(11.3vw, 148px); font-weight: 800; text-transform: uppercase; letter-spacing: -.052em; line-height: .95; }
+.page em { font-weight: 300; }
+.page p { margin: 0; line-height: 1.36; color: #dedee4; text-wrap: pretty; }
+.page header p { font-size: clamp(20px, 2vw, 30px); max-width: 56ch; }
+.page h2 { font: italic 400 clamp(22px, 2vw, 30px) var(--font-display); padding-bottom: 15px; border-bottom: 1px solid #ffffff44; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin: 32px 0 40px; border-bottom: 1px solid #ffffff44; padding-bottom: 40px; }
+.grid article { display: grid; grid-template-columns: 46% 1fr; gap: 22px; }
+.page video { width: 100%; aspect-ratio: 4 / 5; display: block; background: #18191c; }
+.grid span { font-size: 15px; color: var(--focus-green); }
+.grid h3 { font-size: clamp(28px, 2.4vw, 42px); line-height: 1; margin: 12px 0 16px; }
+.grid p { font-size: 18px; margin-bottom: 10px; }
+.grid a { margin-right: 16px; font-size: 16px; }
+@media (max-width: 1080px) {
+  .grid { grid-template-columns: 1fr; }
+  .grid article { grid-template-columns: min(36%, 260px) 1fr; }
+}
+@media (max-width: 620px) {
+  .grid article { grid-template-columns: 1fr; }
+  .grid video { max-width: 400px; }
+  .page h1 { font-size: 16vw; }
+}

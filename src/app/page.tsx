@@ -1,10 +1,8 @@
+import { SiteChrome } from '@/components/chrome/SiteChrome';
 import { Hero } from '@/components/sections/Hero';
 import { Ticker } from '@/components/sections/Ticker';
 import { Manifiesto } from '@/components/sections/Manifiesto';
-import { Valores } from '@/components/sections/Valores';
-import { Superposicion } from '@/components/sections/Superposicion';
-import { Refraccion } from '@/components/sections/Refraccion';
-import { Umbral } from '@/components/sections/Umbral';
+import { Proceso } from '@/components/sections/Proceso';
 import { Servicios } from '@/components/sections/Servicios';
 import { Trabajo } from '@/components/sections/Trabajo';
 import { Foco } from '@/components/sections/Foco';
@@ -13,21 +11,18 @@ import { Footer } from '@/components/sections/Footer';
 
 export default function Home() {
   return (
-    <>
+    <SiteChrome>
       <main>
         <Hero />
-        <Ticker />
-        <Manifiesto />
-        <Servicios />
         <Trabajo />
-        <Valores />
-        <Superposicion />
-        <Umbral />
-        <Refraccion />
+        <Ticker />
+        <Servicios />
+        <Manifiesto />
+        <Proceso />
         <Foco />
         <Contacto />
       </main>
       <Footer />
-    </>
+    </SiteChrome>
   );
 }

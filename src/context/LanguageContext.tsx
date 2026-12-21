@@ -8,6 +8,7 @@ import {
   useMemo,
   useState,
 } from 'react';
+import { usePathname } from 'next/navigation';
 import { COPY, type Lang } from '@/lib/content';
 import { DETECTED_LANG_COOKIE } from '@/lib/locale';
 
@@ -52,6 +53,7 @@ function detectedLang(): string | undefined {
  * reading in Spanish on an English laptop is not overruled on the next visit.
  */
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
+  const path = usePathname();
   const [lang, setLangState] = useState<Lang>('es');
 
   // Settle the starting language after mount (avoids hydration mismatch).
@@ -66,7 +68,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   // put the Spanish back, so the title is held rather than set once.
   useEffect(() => {
     document.documentElement.lang = lang;
-    const title = COPY.meta.title[lang];
+    const title = path === '/serena' ? 'Serena Capella · Portfolio' : COPY.meta.title[lang];
     const hold = () => {
       if (document.title !== title) document.title = title;
     };
@@ -74,7 +76,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     const observer = new MutationObserver(hold);
     observer.observe(document.head, { subtree: true, childList: true, characterData: true });
     return () => observer.disconnect();
-  }, [lang]);
+  }, [lang, path]);
 
   const setLang = useCallback((next: Lang) => {
     setLangState(next);

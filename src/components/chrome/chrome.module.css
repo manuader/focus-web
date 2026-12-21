@@ -112,7 +112,7 @@
   text-transform: uppercase;
 }
 .link {
-  opacity: 0.62;
+  opacity: 0.78;
   transition: opacity 0.3s, color 0.3s;
 }
 .link:hover {
@@ -131,6 +131,7 @@
   background: none;
   border: none;
   padding: 2px 4px;
+  min-height: 32px;
   font: inherit;
   font-size: 11px;
   letter-spacing: 0.16em;
@@ -201,7 +202,10 @@
   background: var(--focus-ink);
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
   padding: calc(88px + env(safe-area-inset-top)) var(--edge)
     calc(40px + env(safe-area-inset-bottom));
   transform: translateY(-100%);
@@ -242,7 +246,7 @@
   padding: 10px 0;
   font-family: var(--font-body);
   font-weight: 800;
-  font-size: clamp(38px, 12vw, 68px);
+  font-size: clamp(32px, 10.8vw, 64px);
   line-height: 1.04;
   letter-spacing: -0.03em;
   text-transform: uppercase;
@@ -270,11 +274,21 @@
 .menuCta {
   flex: none;
 }
+.menuFoot .langBtn {
+  min-height: 44px;
+  min-width: 36px;
+  font-size: 13px;
+}
 .menuMail {
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 300;
   letter-spacing: 0.04em;
   color: var(--focus-gray-300);
+}
+
+@media (min-width: 701px) and (max-width: 850px) {
+  .nav { padding-inline: 24px; }
+  .links { gap: 16px; letter-spacing: .12em; white-space: nowrap; }
 }
 
 @media (max-width: 700px) {

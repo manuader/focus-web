@@ -1,109 +1,218 @@
-.foco {
+section.section[id] {
   position: relative;
-  padding: 170px 40px;
+  height: 325svh;
+  scroll-margin-top: 0;
   background: var(--focus-ink);
+}
+.stage {
+  --first: 1;
+  --caption: 0;
+  --finish: 0;
+  --body: 0;
+  --gate: 0;
+  --radius: clamp(100px, 12.5vw, 186px);
+  --lx: 50%;
+  --ly: 50%;
+  position: sticky;
+  top: 0;
+  height: 100svh;
   overflow: hidden;
+  isolation: isolate;
+  background: var(--focus-ink);
 }
-/* Floated out of flow, so its `top` has to clear the fixed nav (about 72px)
-   on its own while still leaving air above .wrap, which starts at the
-   section's padding-top. The serif label runs roughly 39px tall here. */
-.eyebrow {
-  position: absolute;
-  left: 40px;
-  top: 96px;
-}
-.wrap {
-  position: relative;
-  max-width: 1100px;
-  margin: 0 auto;
-}
-.text {
-  font-size: clamp(28px, 4vw, 64px);
-  line-height: 1.16;
-  font-weight: 300;
-  letter-spacing: -0.02em;
-  text-wrap: pretty;
-}
-/* Apagado a propósito, pero legible: #33363b daba 1.63:1 y el párrafo
-   directamente no se veía hasta pasar el cursor. Esto da 3.1:1, que es
-   AA para texto grande y sigue leyéndose como fuera de foco. */
-.textDim {
-  color: #5b5f67;
-}
-.textBright {
-  color: var(--focus-paper);
-}
-.spot {
+.opening, .gate, .middle, .ending, .spot {
   position: absolute;
   inset: 0;
-  clip-path: circle(0px at 50% 50%);
-  will-change: clip-path;
+  display: grid;
+  place-items: center;
   pointer-events: none;
 }
-.em {
-  font-weight: 800;
-  font-style: normal;
+.opening {
+  background: var(--focus-ink);
+  isolation: isolate;
+  opacity: var(--first);
 }
-.emBright {
-  color: var(--focus-green);
-}
-.ring {
+.eyebrow {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: 280px;
-  height: 280px;
-  margin: -140px 0 0 -140px;
-  border: 1px solid rgba(246, 246, 244, 0.5);
+  top: clamp(92px, 13svh, 148px);
+  left: var(--edge);
+}
+.orbit, .follow {
+  position: absolute;
+  width: min(49svh, 54vw, 545px);
+  aspect-ratio: 1;
   border-radius: 50%;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.4s;
   will-change: transform;
 }
-.tickV,
-.tickH {
-  position: absolute;
-  background: rgba(246, 246, 244, 0.6);
+.orbit {
+  background: var(--focus-magenta);
+  animation: driftOrbit 19s linear infinite;
+  animation-delay: -2s;
 }
-.tickV {
-  width: 1px;
-  height: 14px;
-  left: 50%;
+.follow {
+  background: var(--focus-blue);
+  mix-blend-mode: difference;
+  transform: translate3d(var(--x, -10vw), var(--y, 0px), 0);
 }
-.tickH {
-  height: 1px;
-  width: 14px;
-  top: 50%;
-}
-.hint {
-  margin-top: 56px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
+.title {
+  position: relative;
+  margin: 0;
+  color: white;
+  font-weight: 800;
+  font-size: min(13.3vw, 27svh, 238px);
   text-transform: uppercase;
-  color: var(--focus-gray-300);
+  text-align: center;
+  line-height: .96;
+  letter-spacing: -.045em;
 }
+.opening .title {
+  mix-blend-mode: difference;
+  transform: scale(calc(1.18 - .18 * var(--first)));
+}
+.cue {
+  position: absolute;
+  bottom: 0;
+  padding: 38px 0 max(24px, 4svh);
+  background: radial-gradient(ellipse 260px 90% at 50% 74%, #0a0a0b 25%, #0a0a0bba 54%, transparent);
+  left: var(--edge);
+  right: var(--edge);
+  text-align: center;
+  font-size: 16px;
+  color: #e2e2e6;
+  text-shadow: 0 1px 5px black;
+}
+.cue::after {
+  display: block;
+  content: '';
+  width: 10px;
+  height: 10px;
+  margin: 14px auto 0;
+  border: solid var(--focus-green);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.gate {
+  opacity: var(--gate);
+  clip-path: inset(var(--ends, 18%) var(--sides, 49.65%));
+}
+.film {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(var(--zoom, 1));
+}
+.middle {
+  opacity: var(--caption);
+  background: radial-gradient(ellipse 90% 42% at center, #08080bc9, #08080b90 52%, transparent 96%);
+}
+.middle .title {
+  transform: scale(calc(1.1 - .1 * var(--caption)));
+  text-shadow: 0 2px 30px #0008;
+}
+.middle em { font-weight: 300; }
+.ending { opacity: var(--finish); }
+.message {
+  display: grid;
+  justify-items: center;
+  gap: clamp(18px, 4svh, 60px);
+  width: 100%;
+  padding: 56px var(--edge) 0;
+}
+.word {
+  position: relative;
+  width: min(62vw, 87svh, 960px);
+  aspect-ratio: 457 / 160;
+  transform: scale(calc(1.42 - .42 * var(--finish)));
+  isolation: isolate;
+}
+.word i {
+  position: absolute;
+  inset: 0;
+  mask: url('/assets/focus-logo-light.png') center / contain no-repeat;
+  mix-blend-mode: screen;
+  background: var(--focus-green);
+}
+.word i:first-child {
+  background: var(--focus-magenta);
+  transform: translate3d(var(--rgb-x, 0px), var(--rgb-y, 0px), 0);
+}
+.word i:nth-child(2) {
+  background: var(--focus-blue);
+  transform: translate3d(calc(-1 * var(--rgb-x, 0px)), calc(-1 * var(--rgb-y, 0px)), 0);
+}
+.statement {
+  font-size: clamp(26px, min(3.5vw, 6.2svh), 59px);
+  line-height: 1.12;
+  letter-spacing: -.023em;
+  font-weight: 300;
+  text-align: center;
+  color: #b8bbc2;
+  text-wrap: balance;
+  max-width: 21em;
+  margin: 0;
+  opacity: var(--body);
+  transform: translateY(calc(40px * (1 - var(--body))));
+}
+.statement em { font-style: normal; color: white; font-weight: 700; }
+.spot {
+  background: var(--focus-ink);
+  clip-path: circle(var(--radius) at var(--lx) var(--ly));
+}
+.spot .word i { transform: none; background: white; }
+.spot .statement { color: white; }
+.spot .statement em { color: var(--focus-green); }
+.ring {
+  position: absolute;
+  top: var(--ly);
+  left: var(--lx);
+  width: calc(2 * var(--radius));
+  height: calc(2 * var(--radius));
+  transform: translate(-50%, -50%);
+  border: 1px solid #ffffffa6;
+  border-radius: 50%;
+}
+.ring::before, .ring::after {
+  content: '';
+  position: absolute;
+  inset: -7px 50%;
+  width: 1px;
+  background: linear-gradient(white 14px, transparent 14px calc(100% - 14px), white calc(100% - 14px));
+}
+.ring::after { transform: rotate(90deg); }
+.ring, .spot { opacity: 0; transition: opacity .24s; }
+.lit .ring, .lit .spot { opacity: 1; }
 
 @media (max-width: 700px) {
-  /* Extra head room only: the label (about 29px tall) has to sit below the
-     mobile nav (about 76px) and above the text, which starts at padding-top. */
-  .foco { padding: 144px var(--edge) 96px; }
-  .eyebrow { left: var(--edge); top: 88px; }
-  /* Matches the smaller clip radius the virtual pointer paints (130px). */
-  .ring {
-    width: 260px;
-    height: 260px;
-    margin: -130px 0 0 -130px;
-  }
-  .hint { margin-top: 40px; }
+  section.section[id] { height: 302svh; }
+  .title { font-size: 23vw; max-width: 92vw; text-wrap: balance; }
+  .orbit, .follow { width: min(72vw, 44svh); }
+  .orbit { animation-name: mobileOrbit; }
+  .film { object-position: 58% center; }
+  .middle { background: radial-gradient(ellipse 85% 42%, #08080bcb, #08080b88 65%, transparent); }
+  .message { gap: 4svh; }
+  .word { width: 84vw; }
+  .statement { font-size: clamp(24px, min(7.6vw, 5.2svh), 37px); }
 }
-
-/* Reduced motion turns the pointer effects off entirely, and a line inviting
-   you to move something that will not move is worse than no line. `visibility`
-   rather than `display` so the composition does not shift. */
-@media (prefers-reduced-motion: reduce) {
-  .hint {
-    visibility: hidden;
-  }
+@keyframes driftOrbit {
+  from { transform: rotate(0deg) translateX(min(14svh, 12vw)); }
+  to { transform: rotate(360deg) translateX(min(14svh, 12vw)); }
+}
+@keyframes mobileOrbit {
+  from { transform: rotate(0deg) translateX(19vw); }
+  to { transform: rotate(360deg) translateX(19vw); }
+}
+@media (prefers-reduced-motion: reduce), (max-height: 520px) {
+  section.section[id], .stage { height: auto; }
+  .stage { position: relative; cursor: auto; }
+  .opening, .middle, .ending { position: relative; opacity: 1; overflow: hidden; }
+  .opening, .middle { min-height: 60svh; padding-block: 100px; }
+  .gate, .cue, .ring, .spot { display: none; }
+  .middle { background: linear-gradient(#08080b99, #08080b99), url('/assets/umbral-poster.jpg') center / cover; }
+  .eyebrow { top: 36px; }
+  .message { padding-block: 60px; }
+  .statement { opacity: 1; transform: none; }
+  .ending .word, .ending .word i { transform: none; }
+  .orbit { animation: none; transform: translateX(12vw); }
+  .follow { transform: translateX(-12vw); }
 }

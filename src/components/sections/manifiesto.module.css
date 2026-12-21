@@ -1,89 +1,127 @@
-.manifiesto {
-  position: relative;
-  height: 260vh;
+section.manifiesto[id] {
+  scroll-margin-top: 0;
   background: var(--focus-ink);
-}
-.sticky {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.ringsWrap {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: min(120vh, 900px);
-  height: min(120vh, 900px);
-  pointer-events: none;
-}
-.rings {
-  width: 100%;
-  height: 100%;
-  color: var(--focus-blue);
-  opacity: 0.3;
-  mix-blend-mode: screen;
-  animation: focSpin 140s linear infinite;
-}
-.text {
-  position: relative;
-  max-width: 1200px;
-  padding: 0 40px;
   text-align: center;
-  will-change: filter, transform, opacity;
 }
-/* Section label: same serif-italic treatment as the shared Eyebrow, tuned for
-   the dark background. Kept inside .text so it rides the scroll focus. */
-.label {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 400;
-  font-size: clamp(19px, 1.9vw, 26px);
-  letter-spacing: 0;
-  text-transform: none;
-  line-height: 1.5;
-  color: var(--focus-gray-300);
-  margin-bottom: 44px;
+
+.sticky {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: 88px var(--edge) 76px;
+  overflow: hidden;
 }
-.big {
-  margin: 0;
-  font-size: clamp(36px, 5.6vw, 96px);
-  line-height: 1.02;
-  font-weight: 300;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-}
-.em {
-  font-weight: 800;
-  font-style: normal;
-}
-.sub {
-  margin: 44px auto 0;
-  max-width: 640px;
-  font-size: clamp(16px, 1.6vw, 22px);
-  line-height: 1.6;
-  font-weight: 300;
-  color: var(--focus-gray-300);
-}
+
 .hint {
+  display: none;
   position: absolute;
-  left: 40px;
-  bottom: 40px;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: calc(28px + env(safe-area-inset-bottom));
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.26em;
+  letter-spacing: .2em;
   text-transform: uppercase;
+  text-align: left;
   color: var(--focus-gray-300);
 }
 
+.rings {
+  position: absolute;
+  width: min(115svh, 145vw, 1080px);
+  height: auto;
+  color: var(--focus-blue);
+  opacity: .26;
+  pointer-events: none;
+}
+
+.text {
+  position: relative;
+  max-width: 1200px;
+}
+
+.label {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(19px, 1.9vw, 26px);
+  line-height: 1.4;
+  color: var(--focus-gray-300);
+  margin-bottom: clamp(26px, 4.5svh, 48px);
+}
+
+.big {
+  margin: 0;
+  font-size: clamp(38px, 6vw, 96px);
+  line-height: 1.04;
+  font-weight: 300;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+  .manifiesto::after {
+    content: '';
+    display: block;
+    height: 160svh;
+  }
+
+  .sticky {
+    position: sticky;
+    top: 0;
+  }
+
+  .text {
+    --progress: var(--focus-progress, 1);
+    filter: blur(calc(14px * (1 - var(--progress))));
+    opacity: calc(.25 + .75 * var(--progress));
+    transform: scale(calc(.94 + .06 * var(--progress)));
+  }
+
+  .hint {
+    display: block;
+    opacity: calc(1 - var(--focus-progress, 1));
+  }
+
+  @media (max-width: 700px) {
+    .manifiesto::after { height: 120svh; }
+    .hint { font-size: 10px; letter-spacing: .12em; }
+  }
+}
+
+.em {
+  position: relative;
+  display: inline-block;
+  margin-top: .17em;
+  padding: .02em .16em .09em;
+  font-weight: 800;
+  font-style: normal;
+  --line: linear-gradient(var(--focus-green), var(--focus-green));
+  background:
+    var(--line) left top, var(--line) left top,
+    var(--line) right top, var(--line) right top,
+    var(--line) left bottom, var(--line) left bottom,
+    var(--line) right bottom, var(--line) right bottom;
+  background-repeat: no-repeat;
+  background-size: .18em 2px, 2px .18em;
+}
+
+.sub {
+  margin: clamp(32px, 5svh, 54px) auto 0;
+  max-width: 630px;
+  color: var(--focus-gray-300);
+  font-size: clamp(18px, 1.55vw, 22px);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.sub strong {
+  display: block;
+  margin-bottom: .35em;
+  font-weight: 700;
+  color: var(--focus-paper);
+}
+
 @media (max-width: 700px) {
-  .manifiesto { height: 220vh; }
-  .text { padding: 0 var(--edge); }
-  .label { margin-bottom: 28px; }
-  .sub { margin-top: 32px; }
-  .hint { left: var(--edge); bottom: calc(28px + env(safe-area-inset-bottom)); }
+  .big { font-size: clamp(38px, 10.5vw, 55px); }
+  .sub { max-width: 400px; }
 }

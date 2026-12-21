@@ -17,12 +17,6 @@ export type Localized<T = string> = Record<Lang, T>;
 /** Brand accent used to tint a piece. */
 export type Accent = 'magenta' | 'blue' | 'green';
 
-export const ACCENT_HEX: Record<Accent, string> = {
-  magenta: 'var(--focus-magenta)',
-  blue: 'var(--focus-blue)',
-  green: 'var(--focus-green)',
-};
-
 /**
  * The same accents, but safe to set small text in on ink. Only blue differs:
  * #0033FF against #0A0A0B is 2.47:1, well under AA, so text uses a lighter
@@ -61,6 +55,7 @@ export interface ServiceRow {
   img: string;
   title: Localized;
   detail: Localized;
+  scope: Localized;
 }
 
 /**
@@ -122,18 +117,10 @@ export interface WorkCard {
   accent: Accent;
 }
 
-export interface ValueCard {
-  n: string;
-  name: Localized;
-  desc: Localized;
-  dotA: Accent;
-  dotB: Accent;
-}
-
 export const NAV_LINKS: NavLink[] = [
-  { href: '#nosotros', label: { es: 'Sobre nosotros', en: 'About' } },
+  { href: '#trabajo', label: { es: 'Casos', en: 'Work' } },
   { href: '#servicios', label: { es: 'Servicios', en: 'Services' } },
-  { href: '#trabajo', label: { es: 'Trabajo', en: 'Work' } },
+  { href: '#nosotros', label: { es: 'Sobre nosotros', en: 'About' } },
 ];
 
 /** Marquee words: the disciplines, named the way each language names them. */
@@ -154,8 +141,12 @@ export const SERVICES: ServiceRow[] = [
     img: '/assets/img-01.jpg',
     title: { es: 'Identidad de marca', en: 'Brand identity' },
     detail: {
-      es: 'Naming, logo y sistema visual',
-      en: 'Naming, logo and visual system',
+      es: 'Nombre, logo, colores y tipografías.',
+      en: 'Naming, logo, colors and typography.',
+    },
+    scope: {
+      es: 'Diseñamos el logo y sus variantes, elegimos la paleta y las tipografías y armamos una guía de uso. Si la marca todavía no tiene nombre, también lo desarrollamos.',
+      en: 'We design the logo and its variants, select colors and typefaces, and create a guide for using them. We can also develop a name for a new brand.',
     },
   },
   {
@@ -164,8 +155,12 @@ export const SERVICES: ServiceRow[] = [
     img: '/assets/img-03.jpg',
     title: { es: 'Gestión de redes sociales', en: 'Social media management' },
     detail: {
-      es: 'Estrategia, contenido y comunidad',
-      en: 'Strategy, content and community',
+      es: 'Calendario, publicaciones y mensajes.',
+      en: 'Content calendar, posts and messages.',
+    },
+    scope: {
+      es: 'Definimos a quién hablarle y qué contar. Planificamos el mes, creamos reels, carruseles e historias y coordinamos la publicación. También podemos responder consultas y revisar los resultados con vos.',
+      en: 'We define your audience, plan the month, create reels, carousels and stories, and coordinate publishing. We can also handle inquiries and review performance with you.',
     },
   },
   {
@@ -174,8 +169,12 @@ export const SERVICES: ServiceRow[] = [
     img: '/assets/img-06.jpg',
     title: { es: 'Páginas web', en: 'Websites' },
     detail: {
-      es: 'Diseño, desarrollo y mantenimiento',
-      en: 'Design, development and maintenance',
+      es: 'Diseño, desarrollo y mantenimiento.',
+      en: 'Design, development and maintenance.',
+    },
+    scope: {
+      es: 'Ordenamos el contenido y diseñamos cada pantalla para compu y celular. Desarrollamos el sitio, probamos los enlaces y lo publicamos. Después podemos mantenerlo actualizado.',
+      en: 'We organize your content, design for desktop and mobile, develop the site, test its links and launch it. We can also keep it up to date.',
     },
   },
   {
@@ -184,8 +183,12 @@ export const SERVICES: ServiceRow[] = [
     img: '/assets/img-05.jpg',
     title: { es: 'Automatizaciones con IA', en: 'AI automations' },
     detail: {
-      es: 'Flujos, integraciones y agentes',
-      en: 'Workflows, integrations and agents',
+      es: 'Consultas, respuestas y carga de datos.',
+      en: 'Inquiry handling, replies and data entry.',
+    },
+    scope: {
+      es: 'Conectamos las herramientas que ya usás. Por ejemplo, cuando llega una consulta, el sistema puede clasificarla, guardar los datos y preparar una respuesta para que tu equipo la revise.',
+      en: 'We connect the tools you already use. For example, when an inquiry comes in, the system can categorize it, log the details and draft a reply for your team to review.',
     },
   },
   {
@@ -194,8 +197,12 @@ export const SERVICES: ServiceRow[] = [
     img: '/assets/img-04.jpg',
     title: { es: 'Edición de video', en: 'Video editing' },
     detail: {
-      es: 'Reels, YouTube y motion',
-      en: 'Reels, YouTube and motion',
+      es: 'Reels, videos de YouTube y animaciones.',
+      en: 'Reels, YouTube videos and motion graphics.',
+    },
+    scope: {
+      es: 'Seleccionamos las mejores tomas, ajustamos el ritmo, el color y el sonido, y sumamos subtítulos o gráficos animados. De un video largo también podemos sacar clips verticales para redes.',
+      en: 'We select footage, refine pacing, color and sound, and add captions or motion graphics. We can also cut long videos into vertical clips for social media.',
     },
   },
   {
@@ -204,8 +211,12 @@ export const SERVICES: ServiceRow[] = [
     img: '/assets/img-02.jpg',
     title: { es: 'Campañas publicitarias', en: 'Advertising campaigns' },
     detail: {
-      es: 'Concepto, producción y piezas',
-      en: 'Concept, production and assets',
+      es: 'Concepto, guiones y anuncios.',
+      en: 'Creative concepts, scripts and ads.',
+    },
+    scope: {
+      es: 'Definimos el mensaje de la campaña, escribimos los guiones y producimos las piezas. Adaptamos una misma idea a distintos formatos, como un anuncio en video, una historia y un carrusel.',
+      en: 'We develop the campaign message, write scripts and produce the creative. One idea can become a video ad, a story and a carousel.',
     },
   },
   {
@@ -214,8 +225,12 @@ export const SERVICES: ServiceRow[] = [
     img: '/assets/img-01.jpg',
     title: { es: 'Editorial y packaging', en: 'Editorial & packaging' },
     detail: {
-      es: 'Libros, catálogos y packaging',
-      en: 'Books, catalogs and packaging',
+      es: 'Revistas, catálogos, etiquetas y envases.',
+      en: 'Magazines, catalogs, labels and packaging.',
+    },
+    scope: {
+      es: 'Para publicaciones, organizamos textos e imágenes y diseñamos la tapa y las páginas interiores. Para productos, diseñamos etiquetas y envases. Preparamos los archivos para imprenta.',
+      en: 'For publications, we organize text and images and design the cover and inside pages. For products, we design labels and packaging. We prepare print-ready files.',
     },
   },
 ];
@@ -258,6 +273,10 @@ export const WORKS: WorkCard[] = [
     client: 'Ader Studio',
     category: { es: 'Arquitectura', en: 'Architecture' },
     services: ['web'],
+    desc: {
+      es: 'Diseñamos una web para recorrer los proyectos de arquitectura del estudio desde la compu o el celular.',
+      en: 'We designed a website to explore the studio’s architectural projects on desktop and mobile.',
+    },
     img: '/assets/clients/ader-studio-card.jpg',
     video: '/assets/cases/ader-studio.mp4',
     href: 'https://ader-studio.vercel.app',
@@ -268,6 +287,10 @@ export const WORKS: WorkCard[] = [
     client: 'OUSHY Studio',
     category: { es: 'Estudio creativo', en: 'Creative studio' },
     services: ['web'],
+    desc: {
+      es: 'Organizamos los servicios y proyectos de OUSHY en una web que presenta el trabajo del estudio.',
+      en: 'We brought OUSHY’s services and projects together in a website showcasing the studio’s work.',
+    },
     img: '/assets/clients/oushy-card.jpg',
     video: '/assets/cases/oushy.mp4',
     href: 'https://oushy-web.vercel.app',
@@ -365,8 +388,8 @@ export const WORKS: WorkCard[] = [
     },
     /* The one line the tags do not already carry: which formats. */
     desc: {
-      es: 'Edición de reels y videos de YouTube.',
-      en: 'Editing for Reels and YouTube.',
+      es: 'Editamos los videos largos de Santa Tuca para YouTube y sus clips verticales con subtítulos para redes.',
+      en: 'We edit Santa Tuca’s long-form YouTube videos and captioned vertical clips for social media.',
     },
     img: '/assets/clients/santa-tuca-card.jpg',
     video: '/assets/cases/santa-tuca.mp4',
@@ -387,6 +410,10 @@ export const WORKS: WorkCard[] = [
         es: 'Proyecto finalizado · marzo–agosto de 2026',
         en: 'Completed project · March–August 2026',
       },
+    },
+    desc: {
+      es: 'Combinamos primeros planos de las botellas y las copas con reels en los que el equipo presenta sus vinos.',
+      en: 'We paired close-ups of bottles and glasses with reels featuring the team presenting their wines.',
     },
     img: '/assets/clients/chuchones-card.jpg',
     video: '/assets/cases/chuchones.mp4',
@@ -411,6 +438,10 @@ export const WORKS: WorkCard[] = [
         en: 'Completed project · August–December 2025',
       },
     },
+    desc: {
+      es: 'Usamos ejemplos de lugares de trabajo para explicar la señalización y la prevención de riesgos en reels.',
+      en: 'We used workplace examples to explain safety signage and risk prevention in short videos.',
+    },
     img: '/assets/clients/rsh-consultora-card.jpg',
     video: '/assets/cases/rsh-consultora.mp4',
     href: 'https://www.instagram.com/rsh_consultora',
@@ -421,6 +452,10 @@ export const WORKS: WorkCard[] = [
     client: 'Estética Integral Fernanda',
     category: { es: 'Estética y salud', en: 'Beauty and wellness' },
     services: ['social-media'],
+    desc: {
+      es: 'Mostramos los tratamientos de cuidado de la piel con explicaciones a cámara y primeros planos del procedimiento.',
+      en: 'We paired on-camera explanations with close-ups of skin care treatments.',
+    },
     img: '/assets/clients/fernanda-estetica-card.jpg',
     video: '/assets/cases/fernanda-estetica.mp4',
     href: 'https://www.instagram.com/esteticaintegralfernanda',
@@ -448,48 +483,72 @@ export const POSTER: Localized = {
   en: '/assets/img-06-en.jpg',
 };
 
-export const VALUES: ValueCard[] = [
+export const PROCESS = [
   {
-    n: '01',
-    name: { es: 'Libertad', en: 'Freedom' },
+    id: 'research',
+    name: { es: 'Investigamos', en: 'Research' },
     desc: {
-      es: 'Creamos sin límites y sin reglas. No pedimos permiso para proponer lo que todavía no existe.',
-      en: "No limits, no rulebook. We don't ask permission to pitch what doesn't exist yet.",
+      es: 'Antes de crear, necesitamos entender. Hablamos con vos sobre tu negocio, estudiamos a la competencia y seguimos las tendencias de tu sector. Cruzamos las preguntas de tu público con los resultados de tus canales para decidir qué comunicar y a quién.',
+      en: 'We start by listening. We get to know your business, study competitors and follow trends in your industry. We compare what people ask with how your channels perform to decide what to say and who needs to hear it.',
     },
-    dotA: 'magenta',
-    dotB: 'blue',
+    caption: {
+      es: 'Ejemplo · De los datos a la estrategia',
+      en: 'Example · From data to strategy',
+    },
+    detail: {
+      es: 'Tres marcas reciben preguntas sobre cómo comprar, reservar o pedir un presupuesto. Al comparar lo que comunican con las consultas y las visitas, detectamos una oportunidad común. Mostrar cómo dar el primer paso.',
+      en: 'People ask three brands how to buy, book or get a quote. Comparing what brands say with questions and visits reveals an opportunity to make the first step clear.',
+    },
   },
   {
-    n: '02',
-    name: { es: 'Profundidad', en: 'Depth' },
+    id: 'plan',
+    name: { es: 'Planificamos', en: 'Planning' },
     desc: {
-      es: 'Investigamos cada caso a fondo. No hacemos piezas genéricas ni iguales a las de todos los demás.',
-      en: "We dig deep into every project. Nothing generic, nothing that looks like everyone else's.",
+      es: 'Convertimos la estrategia en un calendario. Definimos qué vamos a contar, en qué formato y cuándo. En Notion podés revisar cada propuesta, pedir cambios y aprobarla antes de publicar.',
+      en: 'We turn the strategy into a calendar, choosing the message, format and timing for each piece. In Notion you can review ideas, request changes and approve them before they go live.',
     },
-    dotA: 'blue',
-    dotB: 'green',
+    caption: {
+      es: 'Ejemplo · Así revisás el plan en Notion',
+      en: 'Example · Reviewing the plan in Notion',
+    },
+    detail: {
+      es: 'Una pregunta se convierte en un reel sobre cómo reservar una cata. Sumamos el enlace que pidió el cliente y la propuesta aprobada pasa al calendario.',
+      en: 'A question becomes a reel about booking a tasting. We add the booking link the client requested and the approved idea goes on the calendar.',
+    },
   },
   {
-    n: '03',
-    name: { es: 'Atención', en: 'Attention' },
+    id: 'create',
+    name: { es: 'Creamos', en: 'Production' },
     desc: {
-      es: 'Prestamos mucha atención a los detalles para que tu marca se sienta única.',
-      en: "We sweat every detail, so your brand feels like no one else's.",
+      es: 'Escribimos el guion, elegimos las tomas y editamos el video. También diseñamos las piezas gráficas y la web para que tu marca se reconozca en cada formato.',
+      en: 'We write the script, pick the shots and edit the video. We also design graphics and websites so people recognize your brand across formats.',
     },
-    dotA: 'green',
-    dotB: 'magenta',
+    caption: {
+      es: 'Ejemplo · Del guion a la edición',
+      en: 'Example · From script to final cut',
+    },
+    detail: {
+      es: 'Elegimos y ordenamos las tomas de una cata, sumamos los pasos para reservar y mostramos cómo cambia el diseño en una historia de accesorios y una web de arquitectura.',
+      en: 'We sequence footage of a tasting, add booking instructions and show how the design changes for an accessories story and an architecture website.',
+    },
   },
   {
-    n: '04',
-    name: { es: 'Curiosidad', en: 'Curiosity' },
+    id: 'optimize',
+    name: { es: 'Optimizamos', en: 'Optimization' },
     desc: {
-      es: 'No paramos de movernos para ofrecerte diferentes puntos de vista.',
-      en: "We never stand still, so there's always another angle to show you.",
+      es: 'Revisamos en qué momento la gente deja de ver tus reels y qué anuncios generan consultas. Con esos datos probamos cambios. También automatizamos tareas repetitivas para que tu equipo pueda responder más rápido.',
+      en: 'We look at where people stop watching your reels and which ads bring in inquiries. We test changes based on what we learn and automate routine tasks so your team can respond faster.',
     },
-    dotA: 'magenta',
-    dotB: 'green',
+    caption: {
+      es: 'Ejemplo · Reels, anuncios y gestión',
+      en: 'Example · Reels, ads and workflows',
+    },
+    detail: {
+      es: 'Adelantamos la toma principal de un reel, comparamos dos llamados a la acción en anuncios y asignamos automáticamente un pedido de presupuesto al equipo de proyectos.',
+      en: 'We move the key shot to the start of a reel, compare two ad calls to action and automatically assign a quote request to the projects team.',
+    },
   },
-];
+] as const;
 
 /** Free-form copy that isn't a repeated list. */
 export const COPY = {
@@ -502,10 +561,10 @@ export const COPY = {
       line1: { es: 'Mirar', en: 'Looking' },
       line2: { es: 'no alcanza', en: "isn't enough" },
       para: {
-        es: 'No construimos marcas desde cero. Revelamos el ángulo que ya estaba ahí y lo volvemos imposible de ignorar.',
-        en: "We don't build brands from scratch. We find the angle that was there all along and make it impossible to ignore.",
+        es: 'Somos un estudio creativo de Buenos Aires. Diseñamos identidades, producimos contenido y gestionamos redes sociales para marcas.',
+        en: "We're a creative studio based in Buenos Aires. We design brand identities, produce content and manage social media for brands.",
       },
-      cta: { es: 'Ver trabajo', en: 'See the work' },
+      cta: { es: 'Ver casos', en: 'View work' },
     },
     b: {
       eyebrow: { es: 'El umbral', en: 'The threshold' },
@@ -538,17 +597,26 @@ export const COPY = {
     pre: { es: 'Se ', en: 'You bring it into ' },
     em: { es: 'enfoca', en: 'focus' },
     post: { es: '.', en: '.' },
-    sub: {
-      es: 'El ruido, la tendencia, la copia: todo lo demás se disuelve fuera del plano.',
-      en: 'The noise, the trends, the copycats: everything else falls out of focus.',
-    },
     hint: {
       es: 'Seguí bajando, el texto enfoca con vos',
       en: 'Scroll on and the words come into focus',
     },
+    team: {
+      es: 'Somos un equipo multidisciplinario de Buenos Aires.',
+      en: 'We’re a multidisciplinary team based in Buenos Aires.',
+    },
+    sub: {
+      es: 'Combinamos estrategia, diseño, producción audiovisual y tecnología para que tu marca se reconozca tanto en un reel como en tu web.',
+      en: 'We bring strategy, design, video production and technology together so your brand feels just as familiar in a reel as it does on your website.',
+    },
   },
-  valores: {
-    eyebrow: { es: 'Nuestros valores', en: 'What we stand for' },
+  proceso: {
+    eyebrow: { es: 'Nuestro proceso', en: 'Our process' },
+    title: { es: 'Cómo trabajamos', en: 'How we work' },
+    play: { es: 'Reproducir', en: 'Play' },
+    pause: { es: 'Pausar', en: 'Pause' },
+    replay: { es: 'Repetir', en: 'Replay' },
+    retry: { es: 'Reintentar', en: 'Retry' },
   },
   /* Superposición + Refracción + Umbral read as one block: the label lives
      on the first panel and the other two run on without repeating it. */
@@ -594,8 +662,8 @@ export const COPY = {
     eyebrow: { es: 'Servicios', en: 'Services' },
     title: { es: 'Qué hacemos', en: 'What we do' },
     intro: {
-      es: 'Siete disciplinas, un solo criterio: que la pieza no se pueda confundir con la de nadie más.',
-      en: "Seven disciplines, one rule: the work can never be mistaken for anyone else's.",
+      es: 'Abrí cada servicio para ver qué hacemos y qué piezas podemos preparar para tu marca.',
+      en: "Open a service to see what we do and what we can create for your brand.",
     },
     /* El prisma invertido: cada servicio es una banda del espectro y todas
        convergen en un solo haz blanco, que es la marca del cliente. */
@@ -603,7 +671,8 @@ export const COPY = {
     beamCta: { es: 'Tu marca: hablemos', en: "Your brand: let's talk" },
   },
   trabajo: {
-    eyebrow: { es: 'Trabajo seleccionado', en: 'Selected work' },
+    open: { es: 'Ver caso', en: 'View project' },
+    close: { es: 'Cerrar caso', en: 'Close project' },
     title: { es: 'Casos', en: 'Projects' },
     cta: { es: 'Tu caso acá', en: "You're next" },
     /* The card's link line, by where it goes. */
@@ -616,43 +685,43 @@ export const COPY = {
     nextCat: { es: 'Enfoquemos lo que ya es tuyo', en: "Let's bring yours into focus" },
   },
   foco: {
-    eyebrow: { es: 'Foco', en: 'Focus' },
-    pre: {
-      es: 'La atención es el recurso más caro del mundo. No la pedimos, la ',
-      en: "Attention is the most expensive resource there is. We don't ask for it, we ",
+    eyebrow: { es: 'Nuestra mirada', en: 'Our perspective' },
+    first: { es: 'Que te vean.', en: 'Get seen.' },
+    second: { es: 'Que te elijan.', en: 'Get chosen.' },
+    lead: { es: 'Buscamos dónde se cruzan ', en: 'We look for the overlap between ' },
+    emphasis: { es: 'lo que hace única a tu marca', en: 'what makes your brand unique' },
+    tail: {
+      es: ' y lo que busca tu público. De ahí sale la idea que guía cada pieza.',
+      en: ' and what your audience wants. That’s where we find the idea behind every piece.',
     },
-    em: { es: 'capturamos', en: 'command' },
-    post: {
-      es: '. Un punto nítido entre la dispersión vale más que mil mensajes gritando a la vez.',
-      en: ' it. One sharp point in the blur is worth more than a thousand messages all shouting at once.',
-    },
-    hint: {
-      es: 'Tu cursor es la lente · enfocá lo que importa',
-      en: 'Your cursor is the lens · focus on what matters',
-    },
-    hintTouch: {
-      es: 'Tu dedo es la lente · enfocá lo que importa',
-      en: 'Your finger is the lens · focus on what matters',
-    },
+    mouse: { es: 'Mové el cursor para mezclar los colores', en: 'Move your cursor to mix the colors' },
+    touch: { es: 'Tocá para mezclar los colores', en: 'Touch to mix the colors' },
   },
   contacto: {
-    eyebrow: { es: 'Trabajemos juntos', en: "Let's work together" },
-    title1: { es: 'Enfoquemos', en: "Let's sharpen" },
-    title2: { es: 'lo que ya es tuyo', en: "what's already yours" },
-    cotiza: { es: 'Cotizá tu proyecto', en: 'Get a quote' },
-    agendar: { es: 'Agendar reunión', en: 'Book a call' },
-    /** Rides along in the wa.me link, so the chat opens already written. */
+    eyebrow: { es: 'Trabajemos juntos', en: "Let’s work together" },
+    title1: { es: '¿Qué tenés', en: 'What’s on' },
+    title2: { es: 'en mente?', en: 'your mind?' },
+    intro: {
+      es: 'Contanos sobre tu proyecto y veamos cómo podemos ayudarte.',
+      en: 'Tell us about your project and let’s see how we can help.',
+    },
+    whatsapp: { es: 'Hablemos por WhatsApp', en: 'Chat on WhatsApp' },
+    agendar: { es: 'Agendar una reunión', en: 'Book a call' },
+    copyMail: { es: 'Copiar correo', en: 'Copy email address' },
+    copy: { es: 'Copiar', en: 'Copy' },
+    copied: { es: 'Copiado', en: 'Copied' },
+    manual: { es: 'Copiá el texto', en: 'Copy manually' },
     waMensaje: {
-      es: 'Hola FOCUS, quiero cotizar un proyecto.',
-      en: "Hi FOCUS, I'd like a quote for a project.",
+      es: '¡Hola, Focus! Quería contarles sobre un proyecto que tengo en mente.',
+      en: 'Hi Focus! I’d like to tell you about a project I have in mind.',
     },
   },
   footer: {
-    nav: { es: 'Navegación', en: 'Explore' },
-    contacto: { es: 'Contacto', en: 'Contact' },
-    /** Second half of the wordmark lockup; the logo image supplies "FOCUS". */
+    nav: { es: 'Explorá', en: 'Explore' },
+    direction: { es: 'Dirección creativa', en: 'Creative direction' },
+    portfolio: { es: 'Ver portfolio', en: 'View portfolio' },
+    top: { es: 'Volver arriba', en: 'Back to top' },
     brandSub: 'creatives',
-    made: { es: 'Hecho en Buenos Aires', en: 'Made in Buenos Aires' },
   },
   cta: { es: 'Hablemos', en: "Let's talk" },
   tagline: { es: 'El punto donde todo cambia', en: 'The point where everything changes' },
@@ -670,12 +739,11 @@ export const COPY = {
     openMenu: { es: 'Abrir menú', en: 'Open menu' },
     closeMenu: { es: 'Cerrar menú', en: 'Close menu' },
     menu: { es: 'Navegación', en: 'Navigation' },
-    valores: { es: 'Valores', en: 'Values' },
     superposicion: { es: 'Superposición', en: 'Overlap' },
     servicios: { es: 'Servicios', en: 'Services' },
     refraccion: { es: 'Refracción', en: 'Refraction' },
     umbral: { es: 'Umbral', en: 'Threshold' },
-    trabajo: { es: 'Trabajo', en: 'Work' },
+    trabajo: { es: 'Casos', en: 'Work' },
     prevCase: { es: 'Caso anterior', en: 'Previous project' },
     nextCase: { es: 'Caso siguiente', en: 'Next project' },
     foco: { es: 'Foco', en: 'Focus' },

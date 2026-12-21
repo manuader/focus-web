@@ -8,20 +8,13 @@
 
 import { SERVICES, SERVICE_BY_ID, WORKS, CONTACT } from './content';
 
-/**
- * Canonical origin. Taken from the studio's own mail domain; the previous
- * value, focus.studio, was a placeholder from the design mock. Change it
- * here if the site ships on another domain, and robots, sitemap, canonical
- * and JSON-LD all follow.
- */
-export const SITE_URL = 'https://focus-creatives.com';
+// The public site and the studio email use different domains.
+export const SITE_URL = 'https://focuscreatives.net';
 
 export const SITE_NAME = 'FOCUS creatives';
 
 export const SITE_DESCRIPTION =
-  'Agencia de diseño integral y creación de contenido en Buenos Aires. ' +
-  'Identidad de marca, dirección de arte, social media management, páginas web, ' +
-  'contenido audiovisual y con inteligencia artificial, estrategia, editorial y packaging.';
+  'Estudio creativo de Buenos Aires. Diseñamos marcas y páginas web, gestionamos redes, editamos videos y desarrollamos campañas, automatizaciones con IA, diseño editorial y packaging.';
 
 /** Terms the studio should actually rank for, not a keyword dump. */
 export const SITE_KEYWORDS = [
@@ -32,6 +25,8 @@ export const SITE_KEYWORDS = [
   'dirección de arte',
   'social media management',
   'community manager',
+  'automatizaciones con IA',
+  'campañas publicitarias',
   'diseño de páginas web',
   'contenido con inteligencia artificial',
   'edición de reels',
@@ -88,7 +83,7 @@ export function buildJsonLd(): string {
         itemOffered: {
           '@type': 'Service',
           name: s.title.es,
-          description: s.detail.es,
+          description: s.scope.es,
         },
       })),
     },

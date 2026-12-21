@@ -87,23 +87,16 @@
 }
 .aContent {
   position: absolute;
-  left: 40px;
-  bottom: 118px;
-  right: 40px;
+  inset: auto 40px clamp(56px, 8vh, 110px);
+  display: grid;
+  gap: 28px;
+}
+.aCol1 { min-width: 0; }
+.aCol2 { max-width: 470px; }
+.aActions {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 38px 60px;
-}
-.aCol1 {
-  flex: 1 1 620px;
-  min-width: 0;
-}
-.aCol2 {
-  flex: 0 1 330px;
-  max-width: 330px;
-  padding-bottom: 14px;
+  gap: 12px;
 }
 .aHeadline {
   position: relative;
@@ -126,18 +119,11 @@
 }
 .aPara {
   margin: 0 0 26px;
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: clamp(16px, 1.3vw, 20px);
+  line-height: 1.5;
   font-weight: 300;
   color: var(--focus-gray-100);
   text-wrap: pretty;
-}
-.aMeta {
-  border-top: 1px solid rgba(246, 246, 244, 0.12);
-  padding-top: 16px;
-  /* Single label: keep it centered on every viewport. */
-  justify-content: center;
-  text-align: center;
 }
 /* Hero eyebrow: long status line, so it has to wrap without dragging the
    blinking dot along. Scoped to .aCol1 to outrank the base .eyebrow rules. */
@@ -368,9 +354,8 @@
     font-size: 10.5px;
     letter-spacing: 0.14em;
   }
-  /* Heroes B/C drop their middle label on small screens. Hero A only has that
-     one label left, so it must stay. */
-  .metaBar:not(.aMeta) span:nth-child(2) {
+  /* Heroes B/C drop their middle label on small screens. */
+  .metaBar span:nth-child(2) {
     display: none;
   }
 
@@ -387,7 +372,7 @@
   .aContent {
     left: var(--edge);
     right: var(--edge);
-    bottom: calc(96px + env(safe-area-inset-bottom));
+    bottom: calc(48px + env(safe-area-inset-bottom));
     gap: 22px;
   }
   .aHeadline {
@@ -397,9 +382,7 @@
     white-space: normal;
   }
   .aCol2 {
-    flex-basis: 100%;
     max-width: 460px;
-    padding-bottom: 0;
   }
 
   /* The lens is 360px across, which on a 390px screen is the whole plate and
@@ -420,4 +403,8 @@
     right: var(--edge);
     bottom: calc(28px + env(safe-area-inset-bottom));
   }
+}
+
+@media (max-width: 420px) {
+  .aActions { gap: 8px; }
 }

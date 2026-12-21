@@ -5,7 +5,6 @@ import { useTranslate } from '@/hooks/useTranslate';
 import { useHeroLens } from '@/hooks/useHeroLens';
 import { useChromaticFlicker } from '@/hooks/useChromaticFlicker';
 import { Eyebrow } from '@/components/ui/Eyebrow';
-import { MagneticLink } from '@/components/ui/MagneticLink';
 import { FocusButtonContent } from '@/components/ui/FocusButtonContent';
 import { RingsMotif } from '@/components/ui/RingsMotif';
 import { COPY } from '@/lib/content';
@@ -55,7 +54,7 @@ export function HeroUmbral() {
       <div className={styles.aContent}>
         <div className={styles.aCol1}>
           <Eyebrow dot gap={12} color="var(--focus-gray-300)" className={styles.aEyebrow}>
-            {t(COPY.hero.eyebrow)}
+            Focus Creatives
           </Eyebrow>
           <h1 ref={headlineRef} className={styles.aHeadline}>
             <span>{t(COPY.hero.a.line1)}</span>
@@ -65,17 +64,15 @@ export function HeroUmbral() {
 
         <div className={styles.aCol2}>
           <p className={styles.aPara}>{t(COPY.hero.a.para)}</p>
-          <MagneticLink
-            href="#trabajo"
-            className={`${ui.focusBtn} ${ui.focusBtnSecondary} ${ui.focusBtnInverted}`}
-          >
-            <FocusButtonContent>{t(COPY.hero.a.cta)}</FocusButtonContent>
-          </MagneticLink>
+          <div className={styles.aActions}>
+            <a href="#trabajo" className={`${ui.focusBtn} ${ui.focusBtnInverted}`}>
+              <FocusButtonContent mark="down">{t(COPY.hero.a.cta)}</FocusButtonContent>
+            </a>
+            <a href="#contacto" className={ui.focusBtn}>
+              <FocusButtonContent>{t(COPY.cta)}</FocusButtonContent>
+            </a>
+          </div>
         </div>
-      </div>
-
-      <div className={`${styles.metaBar} ${styles.aMeta}`}>
-        <span>{t(COPY.hero.scroll)}</span>
       </div>
     </section>
   );

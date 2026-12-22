@@ -43,7 +43,7 @@
   align-items: center;
   width: 100%;
   padding: 0;
-  min-height: clamp(72px, 6.3vw, 102px);
+  min-height: clamp(58px, 5.1vw, 78px);
   scroll-margin-top: 80px;
   border: none;
   background: transparent;
@@ -88,9 +88,8 @@
 
 .description {
   color: var(--focus-gray-700);
-  margin: -3px 4% 28px var(--indent);
+  margin: -2px 2% 18px var(--indent);
   max-width: 42ch;
-  min-height: 4lh;
   font-size: clamp(17px, 1.35vw, 21px);
   line-height: 1.4;
   text-wrap: pretty;
@@ -150,6 +149,7 @@
 }
 
 .action {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -181,9 +181,9 @@
   .item { width: 100%; }
   .button { min-height: 64px; font-size: clamp(26px, 7vw, 34px); }
   .title { font-size: clamp(30px, 8.3vw, 46px); }
-  .description { min-height: 0; margin: 0 0 20px var(--indent); }
+  .description { margin: 0 0 16px var(--indent); }
   .example { position: static; margin: 0 0 12px; }
-  .toolbar { font-size: 15px; padding-block: 10px; }
+  .toolbar { font-size: 14px; padding-block: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

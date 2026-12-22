@@ -15,7 +15,7 @@ function Example({ step }: { step: (typeof PROCESS)[number] }) {
   const userPaused = useRef(false);
   const video = useRef<HTMLVideoElement>(null);
   const [state, setState] = useState<'play' | 'pause' | 'replay' | 'retry'>('play');
-  const base = `/assets/proceso/cinetic/${step.id}-${lang}`;
+  const base = `/assets/proceso/cinetic/short-${step.id}-${lang}`;
 
   useEffect(() => {
     const clip = video.current;
@@ -62,7 +62,7 @@ function Example({ step }: { step: (typeof PROCESS)[number] }) {
             clip.parentElement?.style.setProperty('--progress', String(clip.currentTime / clip.duration || 0));
           }} />
         <span className={styles.toolbar}>
-          <span>{t(step.caption)}</span>
+          <span>{t(step.caption)} · 5 s</span>
           <span className={styles.action}>
             <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="currentColor">
               {state === 'pause' ? <path d="M4 3h4v14H4zM12 3h4v14h-4z" /> :
@@ -117,14 +117,14 @@ export function Proceso() {
               <div key={step.id} className={styles.item}>
                 <h3>
                   <button type="button" className={styles.button} onClick={(e) => select(step.id, e.currentTarget)}
-                    aria-expanded={open} aria-disabled={open} aria-controls={id}>
+                    aria-describedby={id + '-description'} aria-expanded={open} aria-disabled={open} aria-controls={id}>
                     <span aria-hidden="true">0{i + 1}</span>
                     {t(step.name)}
                     <span aria-hidden="true">{open ? '' : '+'}</span>
                   </button>
                 </h3>
+                <p className={styles.description} id={id + '-description'}>{t(step.desc)}</p>
                 <div hidden={!open} id={id}>
-                  <p className={styles.description}>{t(step.desc)}</p>
                   {open && <Example key={lang} step={step} />}
                 </div>
               </div>

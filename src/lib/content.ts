@@ -488,64 +488,64 @@ export const PROCESS = [
     id: 'research',
     name: { es: 'Investigamos', en: 'Research' },
     desc: {
-      es: 'Antes de crear, necesitamos entender. Hablamos con vos sobre tu negocio, estudiamos a la competencia y seguimos las tendencias de tu sector. Cruzamos las preguntas de tu público con los resultados de tus canales para decidir qué comunicar y a quién.',
-      en: 'We start by listening. We get to know your business, study competitors and follow trends in your industry. We compare what people ask with how your channels perform to decide what to say and who needs to hear it.',
+      es: 'Analizamos tu marca, tu público y la competencia para ver qué te diferencia.',
+      en: 'We study your brand, audience and competitors to find what sets you apart.',
     },
     caption: {
-      es: 'Ejemplo · De los datos a la estrategia',
-      en: 'Example · From data to strategy',
+      es: 'Qué te diferencia',
+      en: 'What sets you apart',
     },
     detail: {
-      es: 'Tres marcas reciben preguntas sobre cómo comprar, reservar o pedir un presupuesto. Al comparar lo que comunican con las consultas y las visitas, detectamos una oportunidad común. Mostrar cómo dar el primer paso.',
-      en: 'People ask three brands how to buy, book or get a quote. Comparing what brands say with questions and visits reveals an opportunity to make the first step clear.',
+      es: 'El visor compara tu marca, tu público y la competencia. Al final, los tres quedan en el mismo cuadro.',
+      en: 'The viewfinder scans your brand, your audience and your competitors, then frames all three together.',
     },
   },
   {
     id: 'plan',
     name: { es: 'Planificamos', en: 'Planning' },
     desc: {
-      es: 'Convertimos la estrategia en un calendario. Definimos qué vamos a contar, en qué formato y cuándo. En Notion podés revisar cada propuesta, pedir cambios y aprobarla antes de publicar.',
-      en: 'We turn the strategy into a calendar, choosing the message, format and timing for each piece. In Notion you can review ideas, request changes and approve them before they go live.',
+      es: 'En Notion organizamos qué publicar, en qué formato y cuándo. Vos revisás y aprobás el calendario.',
+      en: 'We use Notion to plan what to post, in which format and when. You review and approve the calendar.',
     },
     caption: {
-      es: 'Ejemplo · Así revisás el plan en Notion',
-      en: 'Example · Reviewing the plan in Notion',
+      es: 'Calendario en Notion',
+      en: 'Notion calendar',
     },
     detail: {
-      es: 'Una pregunta se convierte en un reel sobre cómo reservar una cata. Sumamos el enlace que pidió el cliente y la propuesta aprobada pasa al calendario.',
-      en: 'A question becomes a reel about booking a tasting. We add the booking link the client requested and the approved idea goes on the calendar.',
+      es: 'El calendario de Notion muestra historias para el lunes, un carrusel para el martes y un reel para el miércoles. Al aprobarlo, aparece la marca verde de aprobación.',
+      en: 'The Notion calendar shows stories on Monday, a carousel on Tuesday and a reel on Wednesday. A green check confirms approval.',
     },
   },
   {
     id: 'create',
     name: { es: 'Creamos', en: 'Production' },
     desc: {
-      es: 'Escribimos el guion, elegimos las tomas y editamos el video. También diseñamos las piezas gráficas y la web para que tu marca se reconozca en cada formato.',
-      en: 'We write the script, pick the shots and edit the video. We also design graphics and websites so people recognize your brand across formats.',
+      es: 'Grabamos y editamos videos. También diseñamos piezas gráficas y sitios web.',
+      en: 'We shoot and edit videos and design graphics and websites.',
     },
     caption: {
-      es: 'Ejemplo · Del guion a la edición',
-      en: 'Example · From script to final cut',
+      es: 'Edición de un reel',
+      en: 'Editing a reel',
     },
     detail: {
-      es: 'Elegimos y ordenamos las tomas de una cata, sumamos los pasos para reservar y mostramos cómo cambia el diseño en una historia de accesorios y una web de arquitectura.',
-      en: 'We sequence footage of a tasting, add booking instructions and show how the design changes for an accessories story and an architecture website.',
+      es: 'Tres tomas se convierten en un reel de una cata con el texto «Reservá tu lugar».',
+      en: 'Three clips become a wine tasting reel with the message “Book your spot”.',
     },
   },
   {
     id: 'optimize',
     name: { es: 'Optimizamos', en: 'Optimization' },
     desc: {
-      es: 'Revisamos en qué momento la gente deja de ver tus reels y qué anuncios generan consultas. Con esos datos probamos cambios. También automatizamos tareas repetitivas para que tu equipo pueda responder más rápido.',
-      en: 'We look at where people stop watching your reels and which ads bring in inquiries. We test changes based on what we learn and automate routine tasks so your team can respond faster.',
+      es: 'Mejoramos tus reels orgánicos y anuncios. También automatizamos tareas internas de tu negocio.',
+      en: 'We improve your organic reels and ads and automate routine tasks inside your business.',
     },
     caption: {
-      es: 'Ejemplo · Reels, anuncios y gestión',
-      en: 'Example · Reels, ads and workflows',
+      es: 'Reels, anuncios y procesos',
+      en: 'Reels, ads and workflows',
     },
     detail: {
-      es: 'Adelantamos la toma principal de un reel, comparamos dos llamados a la acción en anuncios y asignamos automáticamente un pedido de presupuesto al equipo de proyectos.',
-      en: 'We move the key shot to the start of a reel, compare two ad calls to action and automatically assign a quote request to the projects team.',
+      es: 'Cambiamos la primera toma de un reel, probamos dos versiones de un anuncio y derivamos cada consulta a la persona indicada de forma automática.',
+      en: 'We change the opening shot of a reel, test two versions of an ad and automatically route each inquiry to the right person.',
     },
   },
 ] as const;
